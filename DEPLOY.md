@@ -85,22 +85,29 @@ These are `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
 
 ---
 
-## 6. Frontend on Cloudflare Pages
+## 6. Website on Cloudflare
 
-1. Cloudflare dashboard → **Workers & Pages** → Create → **Pages** → connect the
-   same GitHub repo.
+Cloudflare now deploys static sites as a Worker with assets, not as classic
+Pages. The repo already carries `web/wrangler.jsonc`, so the settings come from
+the file rather than from you.
+
+1. Cloudflare dashboard → **Workers & Pages** → Create → **Import a repository**
+   → pick `amdaretejas/sari`.
 2. Settings:
-   - **Framework preset**: Vite
    - **Root directory**: `web`
    - **Build command**: `npm run build`
-   - **Build output directory**: `dist`
-3. **Environment variables** (both Production and Preview):
+   - **Deploy command**: `npx wrangler deploy`
+3. **Variables and Secrets** → add, for Production and Preview:
    - `VITE_API_URL` = `https://your-api.onrender.com` (no trailing slash)
-4. Deploy, then **Custom domains** → add your domain. Cloudflare already runs your
-   DNS, so it wires itself up.
+4. Deploy, then **Custom domains** → add `kappat.in`. Cloudflare already runs
+   your DNS, so it wires itself up.
 
-`web/public/_redirects` is already in the repo. It sends every path to
-`index.html` so that refreshing on `/saree/abc` does not 404.
+`wrangler.jsonc` sets `not_found_handling: "single-page-application"`, which is
+what makes refreshing on `/saree/abc` work instead of returning 404.
+
+> Do **not** add a `_redirects` file with `/* /index.html 200`. That was the
+> old Pages way. Under Workers assets it is read as a redirect that points at
+> itself, and the deploy fails with "Infinite loop detected in this rule".
 
 ---
 

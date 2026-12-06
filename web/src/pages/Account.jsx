@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams, Navigate } from 'react-router-dom';
 import { useApp } from '../lib/store.jsx';
 import { useGoogleButton } from '../lib/useGoogle.js';
 import { api } from '../lib/api.js';
+import { safeNext } from '../lib/safeNext.js';
 import { Button, Input, Field, ErrorNote } from '../components/ui.jsx';
 
 export default function Account({ signInOnly }) {
@@ -10,7 +11,7 @@ export default function Account({ signInOnly }) {
   const [params] = useSearchParams();
   const nav = useNavigate();
   const [error, setError] = useState('');
-  const next = params.get('next') || '/';
+  const next = safeNext(params.get('next'));
 
   const onCredential = async credential => {
     setError('');

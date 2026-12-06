@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kappat",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Serves index.html for any unknown path, so refreshing on /saree/abc works.
+    // This replaces a _redirects file, which loops forever under Workers assets.
+    "not_found_handling": "single-page-application"
+  },
+  "observability": { "enabled": true }
+}
