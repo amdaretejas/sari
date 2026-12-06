@@ -35,11 +35,11 @@ export default function Browse() {
     <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-8 md:py-12">
       <div className="flex items-end justify-between gap-6 mb-8">
         <div>
-          <p className="eyebrow text-muted mb-3">
+          <p className="eyebrow mb-2">
             {params.get('occasion') || params.get('fabric') || params.get('colour') || 'Everything we have'}
           </p>
-          <h1 className="display text-[clamp(2rem,5.5vw,4rem)]">
-            {params.get('q') ? <>Results for<br />&ldquo;{params.get('q')}&rdquo;</> : <>Every<br />saree</>}
+          <h1 className="headline text-[clamp(1.875rem,4.5vw,3rem)]">
+            {params.get('q') ? <>Results for &ldquo;{params.get('q')}&rdquo;</> : 'Every saree'}
           </h1>
         </div>
       </div>
@@ -70,7 +70,7 @@ export default function Browse() {
         )}
       </div>
 
-      <div className="rule mb-4" />
+      
       <p className="text-sm text-muted mb-7" aria-live="polite">
         {data.loading ? 'Loading sarees...' : `${data.total} saree${data.total === 1 ? '' : 's'}`}
       </p>

@@ -21,7 +21,7 @@ export default function PanelLayout({ kind }) {
     <div className="min-h-dvh bg-sunk">
       <header className="bg-raised border-b border-border sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-4 h-14 flex items-center gap-6">
-          <Link to="/" className="font-display text-lg">{kind === 'admin' ? 'Admin' : 'Seller'}</Link>
+          <Link to="/" className="text-[17px] font-semibold tracking-[-0.02em]">{kind === 'admin' ? 'Admin' : 'Seller'}</Link>
           <nav className="flex items-center gap-1 overflow-x-auto no-scrollbar -mx-1 px-1">
             {NAV[kind].map(n => (
               <NavLink key={n.to} to={n.to} end={n.end}

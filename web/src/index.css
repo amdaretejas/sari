@@ -1,60 +1,59 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
-   Tokens from DESIGN.md at the repo root. Change a value here and the whole
-   site follows. Contrast ratios are recorded in DESIGN.md section 2.7.
-   Short aliases (raised / sunk / ink) exist because they read better in markup;
-   the long names are the canonical ones used in the spec.
+   Tokens. See DESIGN.md at the repo root.
+   The system is deliberately plain: one typeface, a neutral grey scale, and
+   one accent colour. Everything that is not a photograph stays quiet.
    --------------------------------------------------------------------------- */
 @theme {
-  --color-surface:        #FBF8F4;
+  --color-surface:        #FFFFFF;
   --color-surface-raised: #FFFFFF;
-  --color-surface-sunken: #F3EDE5;
+  --color-surface-sunken: #F5F5F7;
   --color-raised:         #FFFFFF;
-  --color-sunk:           #F3EDE5;
+  --color-sunk:           #F5F5F7;
 
-  --color-border:         #E4DCD1;
-  --color-border-strong:  #9A8A74;
-  --color-overlay:        rgb(31 26 22 / 0.56);
+  --color-border:         #D2D2D7;
+  --color-border-strong:  #86868B;
+  --color-overlay:        rgb(0 0 0 / 0.72);
 
-  --color-text-primary:   #1F1A16;
-  --color-text-muted:     #6B6158;
-  --color-ink:            #1F1A16;
-  --color-muted:          #6B6158;
+  --color-text-primary:   #1D1D1F;
+  --color-text-muted:     #6E6E73;
+  --color-ink:            #1D1D1F;
+  --color-muted:          #6E6E73;
 
   --color-accent:         #8E1B2E;
   --color-accent-hover:   #73101F;
-  --color-accent-soft:    #F7E9EB;
+  --color-accent-soft:    #F9EFF1;
 
   --color-success:        #1A7A4B;
-  --color-success-soft:   #E6F2EB;
+  --color-success-soft:   #E8F4EE;
   --color-success-ink:    #135937;
   --color-danger:         #B3261E;
   --color-danger-soft:    #FBEAE8;
   --color-danger-ink:     #8C1D18;
 
-  --color-gold:           #B08A3E;
-  --color-gold-soft:      #F6EFDF;
+  --color-gold:           #9C7A33;
+  --color-gold-soft:      #F6F1E4;
   --color-gold-ink:       #6E5416;
 
   --color-focus:          #0B5FD0;
 
-  /* Cormorant carries the editorial display type. Devanagari glyphs fall through
-     to Martel automatically, so the Hindi build needs no change here. */
-  --font-display: "Cormorant Garamond", "Martel", ui-serif, Georgia, "Noto Serif Devanagari", serif;
-  --font-text:    "Mukta", ui-sans-serif, system-ui, "Noto Sans Devanagari", sans-serif;
+  /* One family throughout. Devanagari falls through to Noto for the Hindi build. */
+  --font-sans:    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-text:    var(--font-sans);
   --font-mono:    ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
   --radius-xl: 24px;
 
-  --shadow-card:  0 1px 2px rgb(31 26 22 / 0.05), 0 1px 1px rgb(31 26 22 / 0.04);
-  --shadow-raise: 0 2px 6px rgb(31 26 22 / 0.07), 0 1px 2px rgb(31 26 22 / 0.05);
-  --shadow-bar:   0 -2px 10px rgb(31 26 22 / 0.08);
-  --shadow-sheet: 0 -8px 28px rgb(31 26 22 / 0.14);
+  --shadow-card:  0 1px 2px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04);
+  --shadow-raise: 0 2px 6px rgb(0 0 0 / 0.06), 0 12px 28px -12px rgb(0 0 0 / 0.14);
+  --shadow-bar:   0 -1px 0 rgb(0 0 0 / 0.08);
+  --shadow-sheet: 0 -8px 28px rgb(0 0 0 / 0.16);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -62,34 +61,41 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    /* never override the root size: this audience often raises the OS font size */
+    scroll-behavior: smooth;
   }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
   body {
     background: var(--color-surface);
     color: var(--color-text-primary);
-    font-family: var(--font-text);
-    font-size: 1rem;
-    line-height: 1.55;
+    font-family: var(--font-sans);
+    /* 17px body, the same as Apple's. Comfortable for readers over 40. */
+    font-size: 1.0625rem;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
+    font-synthesis-weight: none;
   }
 
-  h1, h2 { font-family: var(--font-display); font-weight: 700; text-wrap: pretty; }
-  h1 { font-size: 1.375rem; line-height: 1.25; letter-spacing: -0.005em; }
-  h2 { font-size: 1.125rem; line-height: 1.30; }
-  h3 { font-weight: 700; font-size: 1rem; line-height: 1.35; }
+  h1, h2, h3, h4 {
+    font-weight: 600;
+    letter-spacing: -0.022em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  h1 { font-size: 2rem; }
+  h2 { font-size: 1.5rem; }
+  h3 { font-size: 1.1875rem; letter-spacing: -0.015em; }
 
   @media (min-width: 768px) {
-    h1 { font-size: 1.75rem; }
-    h2 { font-size: 1.375rem; }
-    h3 { font-size: 1.125rem; }
+    h1 { font-size: 2.75rem; }
+    h2 { font-size: 2rem; }
+    h3 { font-size: 1.3125rem; }
   }
 
-  /* Focus is blue so it can never be mistaken for the maroon selected state. */
   :focus-visible {
     outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
-    border-radius: 4px;
+    outline-offset: 3px;
+    border-radius: 6px;
   }
 
   button, input, select, textarea { font: inherit; color: inherit; }
@@ -98,42 +104,52 @@
 }
 
 @layer utilities {
-  .font-display { font-family: var(--font-display); }
-  .font-mono { font-family: var(--font-mono); letter-spacing: 0.02em; }
-  .text-display { font-family: var(--font-display); font-weight: 700; font-size: 1.75rem; line-height: 1.15; letter-spacing: -0.01em; }
-  @media (min-width: 768px) { .text-display { font-size: 2.5rem; } }
+  /* The one big statement on a page. Centred, tight, never more than two lines. */
+  .headline {
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.06;
+  }
+  .subhead {
+    font-size: 1.1875rem;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+    font-weight: 400;
+  }
+  @media (min-width: 768px) { .subhead { font-size: 1.3125rem; } }
+
+  .eyebrow {
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+
+  /* Apple's "Learn more ›" link. Quiet, always paired with a chevron. */
+  .quiet-link {
+    color: var(--color-accent);
+    font-size: 1.0625rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .quiet-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 
   .pb-safe { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
 
-  /* Editorial display type: large, light, tight. Used for hero and section heads. */
-  .display {
-    font-family: var(--font-display);
-    font-weight: 300;
-    line-height: 0.95;
-    letter-spacing: -0.02em;
-    text-wrap: balance;
+  /* Scroll reveal. Only ever opacity and transform, so it stays on the GPU. */
+  [data-reveal] { opacity: 0; transform: translateY(14px); }
+  [data-reveal].in {
+    opacity: 1;
+    transform: none;
+    transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
   }
-  .eyebrow {
-    font-size: 0.75rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    font-weight: 500;
+  @media (prefers-reduced-motion: reduce) {
+    [data-reveal], [data-reveal].in { opacity: 1; transform: none; transition: none; }
   }
-  .rule { height: 1px; background: var(--color-border); }
-
-  /* Scroll reveal. Starts hidden only once JS confirms it can reveal it, so the
-     page is still readable if the script never runs. */
-  [data-reveal] { opacity: 0; transform: translateY(18px); }
-  [data-reveal].in { opacity: 1; transform: none; transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out); }
-  @media (prefers-reduced-motion: reduce) { [data-reveal] { opacity: 1; transform: none; } }
-
-  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-  .marquee-track { animation: marquee 38s linear infinite; }
-  @media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }
-  .h-safe-bar { height: calc(72px + env(safe-area-inset-bottom)); }
 
   .shimmer {
-    background: linear-gradient(90deg, var(--color-surface-sunken) 25%, #EDE5DA 50%, var(--color-surface-sunken) 75%);
+    background: linear-gradient(90deg, var(--color-surface-sunken) 25%, #ECECEF 50%, var(--color-surface-sunken) 75%);
     background-size: 200% 100%;
     animation: shimmer 1.4s linear infinite;
   }
@@ -145,7 +161,7 @@
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { scrollbar-width: none; }
 
-  /* Product photographs must never be dimmed, tinted or blurred. */
+  /* Product photographs are never dimmed, tinted or blurred. */
   .photo { filter: none !important; opacity: 1 !important; }
 }
 

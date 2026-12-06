@@ -1,4 +1,5 @@
 import { User, Shop, Product } from './models.js';
+import { portrait, WORN, DETAIL } from './photos.js';
 
 /**
  * Demo catalogue for local preview only. Photos are placeholders from
@@ -25,11 +26,15 @@ const SAREES = [
 ];
 
 const SLOTS = ['drape', 'worn', 'pallu', 'border', 'fabric', 'blouse'];
-const photo = (n, slot) => ({
-  url: `https://picsum.photos/seed/kappat-${n}-${slot}/900/1200`,
-  publicId: '',
-  slot,
-});
+
+/** Six photographs per saree, in the order a buyer wants to see them. */
+function photosFor(i) {
+  const worn = WORN[(i * 2) % WORN.length];
+  const wornAlt = WORN[(i * 2 + 1) % WORN.length];
+  const detail = n => DETAIL[(i * 3 + n) % DETAIL.length];
+  const sources = [worn, wornAlt, detail(0), detail(1), detail(2), detail(3)];
+  return SLOTS.map((slot, n) => ({ url: portrait(sources[n]), publicId: '', slot }));
+}
 
 export async function seedDemoData() {
   if (await Product.countDocuments()) return;
@@ -55,7 +60,7 @@ export async function seedDemoData() {
       `Comes with an unstitched blouse piece in the same colour family.`,
     sareeLengthM: 5.5, blousePiece: true, blouseLengthM: 0.8,
     careInstructions: fabric.includes('silk') ? 'Dry clean only' : 'Gentle hand wash in cold water',
-    images: SLOTS.map(slot => photo(i, slot)),
+    images: photosFor(i),
     status: 'active',
   })));
 

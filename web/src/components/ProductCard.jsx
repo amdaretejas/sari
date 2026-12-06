@@ -3,16 +3,13 @@ import { Link } from 'react-router-dom';
 import { card, tiny } from '../lib/cloudinary.js';
 import { rupees, discountPct } from '../lib/money.js';
 
-/**
- * Deliberately bare: photograph, name, price. The second photo appears on hover
- * on a mouse, and never hides anything a touch user needs.
- */
-export default function ProductCard({ product: p, priority, index }) {
+/** Photograph, name, price. The second photograph appears on hover, and never
+ *  hides anything a touch user needs. */
+export default function ProductCard({ product: p, priority }) {
   const [hover, setHover] = useState(false);
   const off = discountPct(p.mrpPaise, p.pricePaise);
   const first = p.images?.[0]?.url;
   const second = p.images?.[1]?.url;
-  const shown = hover && second ? second : first;
 
   return (
     <Link
@@ -21,42 +18,33 @@ export default function ProductCard({ product: p, priority, index }) {
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
     >
-      <div className="relative aspect-[4/5] overflow-hidden bg-sunk">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-[14px] bg-sunk">
         {first && (
           <img
-            src={card(shown)}
+            src={card(hover && second ? second : first)}
             alt={p.title}
             loading={priority ? 'eager' : 'lazy'}
             decoding="async"
             width="600" height="750"
             style={{ backgroundImage: `url(${tiny(first)})`, backgroundSize: 'cover' }}
-            className="w-full h-full object-cover photo transition-transform duration-[700ms] ease-[var(--ease-out)] group-hover:scale-[1.03]"
+            className="w-full h-full object-cover photo transition-transform duration-[600ms] ease-[var(--ease-out)] group-hover:scale-[1.04]"
           />
         )}
-        {second && <link rel="prefetch" href={card(second)} />}
-
-        {typeof index === 'number' && (
-          <span aria-hidden className="absolute top-3 left-3 eyebrow text-white mix-blend-difference">
-            {String(index + 1).padStart(2, '0')}
-          </span>
-        )}
         {p.stock <= 2 && p.stock > 0 && (
-          <span className="absolute bottom-0 inset-x-0 bg-surface/95 text-center py-1.5 text-[13px]">
+          <span className="absolute bottom-2 left-2 px-2.5 py-1 rounded-full bg-surface/95 text-[13px] font-medium">
             Only {p.stock} left
           </span>
         )}
       </div>
 
-      <div className="pt-3.5 flex items-start gap-3">
-        <h3 className="flex-1 text-[15px] leading-snug line-clamp-2">{p.title}</h3>
-        <div className="text-right shrink-0">
-          <span className="block font-semibold tabular-nums">{rupees(p.pricePaise)}</span>
-          {off > 0 && (
-            <span className="block text-[13px] text-muted line-through tabular-nums">{rupees(p.mrpPaise)}</span>
-          )}
-        </div>
+      <h3 className="mt-3 text-[15px] font-normal leading-snug line-clamp-2 group-hover:text-accent transition-colors">
+        {p.title}
+      </h3>
+      <div className="mt-1 flex items-baseline gap-2">
+        <span className="font-semibold tabular-nums">{rupees(p.pricePaise)}</span>
+        {off > 0 && <span className="text-[14px] text-muted line-through tabular-nums">{rupees(p.mrpPaise)}</span>}
       </div>
-      {p.fabric && <p className="text-[13px] text-muted mt-0.5">{p.fabric}</p>}
+      {p.fabric && <p className="text-[14px] text-muted">{p.fabric}</p>}
     </Link>
   );
 }

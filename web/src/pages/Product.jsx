@@ -46,15 +46,15 @@ export default function Product() {
 
         <div className="px-4 md:px-0 pt-5 md:pt-0">
           {p.shop?.name && (
-            <p className="eyebrow text-muted mb-4">
-              {p.shop.name}{p.shop.city && <> · {p.shop.city}</>}
+            <p className="eyebrow mb-3">
+              Sold by {p.shop.name}{p.shop.city && <> · {p.shop.city}</>}
             </p>
           )}
 
-          <h1 className="display text-[clamp(1.75rem,3.4vw,2.75rem)] mb-4">{p.title}</h1>
+          <h1 className="headline text-[clamp(1.5rem,3vw,2.25rem)] mb-4">{p.title}</h1>
 
           <div className="flex items-baseline gap-3 flex-wrap">
-            <span className="font-display font-light text-[32px] md:text-[38px] leading-none tabular-nums">{rupees(p.pricePaise)}</span>
+            <span className="text-[28px] md:text-[32px] font-semibold tracking-[-0.02em] tabular-nums">{rupees(p.pricePaise)}</span>
             {off > 0 && (
               <>
                 <span className="text-muted line-through tabular-nums">{rupees(p.mrpPaise)}</span>
@@ -101,8 +101,7 @@ export default function Product() {
 
       {data.related?.length > 0 && (
         <section className="max-w-[1400px] mx-auto px-4 md:px-8 mt-20">
-          <div className="rule mb-6" />
-          <h2 className="display text-[clamp(1.75rem,4vw,2.75rem)] mb-8">You may<br />also like</h2>
+          <h2 className="headline text-[clamp(1.5rem,3.5vw,2.25rem)] mb-8">You may also like</h2>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-10">
             {data.related.slice(0, 4).map(r => <ProductCard key={r._id} product={r} />)}
           </div>

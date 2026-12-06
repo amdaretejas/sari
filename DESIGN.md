@@ -19,25 +19,35 @@ file alone. Every value here is final. Where a number is given, use that number.
 
 ---
 
-## Revision — editorial rebuild
+## Revision — systematic rebuild
 
-The storefront was rebuilt to feel closer to a fashion editorial after the first
-version read as too plain. The palette, contrast table, spacing, tap targets and
-accessibility rules below all still stand. These things changed:
+Two earlier attempts were rejected: the first read as plain, the second as a
+fashion magazine. The brief settled on **professional and systematic** — quiet,
+precise, repeating patterns, no decoration. What stands now:
 
-| Was | Now | Why |
-|---|---|---|
-| Martel for display | **Cormorant Garamond 300**, Martel kept as the Devanagari fallback | High-contrast serif at large sizes reads as premium; Devanagari still falls through to Martel, so the Hindi build is unaffected |
-| Boxed 1200px, symmetric | **1400px**, with full-bleed hero, editorial band and closing image | Full-bleed photography is what makes the reference feel expensive |
-| Centred hero, no image | **88vh photograph**, headline broken across three lines, overlaid transparent header | The saree, not the UI, is the first thing seen |
-| Emoji category tiles | **Numbered 01–04 photo tiles** with display-type labels | Emoji read as cheap; numbered indices read as curated |
-| 3:4 product images, rounded | **4:5, square corners**, second photo on hover | A radius crops the border, which is what the buyer came to see |
-| Product card with badges | **Photograph, name, price** only | Restraint; stock warning sits on the image instead |
-| Section heading 22–28px | **Display headings up to 56px**, split across two lines | Scale carries the editorial tone |
-| No motion | **Scroll reveals, fabric-name marquee** | IntersectionObserver and CSS only, no animation library; all of it stops under `prefers-reduced-motion` |
+| Decision | Value |
+|---|---|
+| Typeface | **Inter**, one family for everything. Weight, size and tracking carry hierarchy, not a second face. Devanagari falls through to Noto Sans Devanagari, so the Hindi build needs no change. |
+| Body size | 17px. Larger than usual, and right for readers over 40. |
+| Headings | 600 weight, `-0.03em` tracking, line-height 1.06. Centred on the home page, left-aligned elsewhere. |
+| Surfaces | `#FFFFFF` and `#F5F5F7` alternating by section. Nothing else. |
+| Text | `#1D1D1F` primary (17:1 on white), `#6E6E73` secondary (5.0:1 on white, 4.6:1 on grey). Both pass AA. |
+| Border | `#D2D2D7` decorative only; `#86868B` on anything interactive (3.5:1, passes the 3:1 non-text rule). |
+| Accent | `#8E1B2E` kept. Indian, and 8.95:1 against white both ways. It appears on buttons, prices on hover and nothing else. |
+| Radius | 14px on product images, 18px on cards, 24px on full-width panels. |
+| Links | Quiet accent text with a chevron, never a filled button unless it is the one action on the screen. |
+| Motion | Fade and 14px rise on scroll, 700ms, opacity and transform only. Image scales 1.04 over 600ms on hover. Nothing else moves. All of it stops under `prefers-reduced-motion`. |
 
-Unchanged and not negotiable: 16px body floor, 48px tap targets, words rather than
-icons, every text pairing at WCAG AA, and no hover-only actions.
+Everything below still applies: 48px tap targets, words rather than icons, no
+hover-only actions, and every text pairing at WCAG AA. The specific hexes in
+section 2 are superseded by the table above; the contrast method is not.
+
+### Photography
+
+`web/src/lib/photos.js` and `server/src/photos.js` hold every demo image, each
+id checked to return a real file. Both CDNs crop on request, so one id serves
+every size. Replace those two files when real shop photographs exist; nothing
+else refers to an image URL.
 
 ---
 

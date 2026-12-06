@@ -7,26 +7,16 @@ const LINKS = [
   { to: '/sarees?occasion=Wedding', label: 'Wedding' },
   { to: '/sarees?occasion=Festive', label: 'Festive' },
   { to: '/sarees?occasion=Daily', label: 'Daily wear' },
+  { to: '/sarees?fabric=Kanjivaram%20silk', label: 'Silk' },
 ];
 
 export default function StoreLayout() {
   const { cartCount, user, config } = useApp();
   const { pathname } = useLocation();
-  const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState(false);
-
-  // Only the home page has a full-bleed image for the header to sit over.
-  const overlay = pathname === '/' && !scrolled;
   const store = config?.storeName || 'Kappat';
 
   useEffect(() => { window.scrollTo(0, 0); setMenu(false); }, [pathname]);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   useEffect(() => {
     document.body.style.overflow = menu ? 'hidden' : '';
@@ -39,38 +29,41 @@ export default function StoreLayout() {
         Skip to content
       </a>
 
-      <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300
-        ${overlay ? 'text-white' : 'text-ink bg-surface/92 backdrop-blur-md border-b border-border'}`}>
-        <div className="max-w-[1400px] mx-auto px-4 md:px-8 h-16 md:h-20 flex items-center">
-          <button onClick={() => setMenu(true)} aria-label="Open menu"
-            className="md:hidden -ml-2 w-12 h-12 grid place-items-center">
+      <header className="sticky top-0 z-50 bg-surface/80 backdrop-blur-xl border-b border-border">
+        <div className="max-w-[1400px] mx-auto px-4 md:px-8 h-14 md:h-[54px] flex items-center gap-2">
+          <button onClick={() => setMenu(true)} aria-label="Open menu" aria-expanded={menu}
+            className="md:hidden -ml-2 w-11 h-11 grid place-items-center">
             <Bars />
           </button>
 
-          <Link to="/" className="font-display text-[26px] md:text-[30px] font-light tracking-[0.02em] shrink-0 md:ml-0 ml-1">
+          <Link to="/" className="text-[19px] font-semibold tracking-[-0.02em] shrink-0 px-1">
             {store}
           </Link>
 
-          <nav className="hidden md:flex items-center gap-7 ml-12 text-[15px]">
+          <nav className="hidden md:flex items-center gap-1 ml-6 flex-1">
             {LINKS.map(l => (
               <NavLink key={l.label} to={l.to}
-                className={({ isActive }) => `relative py-1 hover:opacity-70 transition-opacity
-                  ${isActive ? 'after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:bg-current' : ''}`}>
+                className={({ isActive }) =>
+                  `px-3 py-1.5 rounded-full text-[15px] transition-colors
+                   ${isActive ? 'text-ink bg-sunk' : 'text-muted hover:text-ink'}`}>
                 {l.label}
               </NavLink>
             ))}
           </nav>
 
-          <div className="ml-auto flex items-center gap-1 md:gap-2">
+          <div className="ml-auto flex items-center gap-1">
             <Link to={user ? '/account' : '/sign-in'}
-              className="hidden sm:flex items-center h-11 px-3 text-[15px] hover:opacity-70">
-              {user ? 'My account' : 'Sign in'}
+              className="hidden sm:flex items-center h-11 px-3 text-[15px] text-muted hover:text-ink">
+              {user ? 'Account' : 'Sign in'}
             </Link>
-            <Link to="/bag" className="flex items-center gap-2 h-11 px-3 text-[15px] hover:opacity-70">
-              <span className="hidden sm:inline">Bag</span>
+            <Link to="/bag" aria-label={`Bag, ${cartCount} item${cartCount === 1 ? '' : 's'}`}
+              className="flex items-center gap-1.5 h-11 px-3 text-[15px] text-muted hover:text-ink">
               <Bag />
-              <span className={`min-w-[22px] h-[22px] px-1 grid place-items-center rounded-full text-[12px] font-semibold tabular-nums
-                ${overlay ? 'bg-white text-ink' : 'bg-ink text-white'}`}>{cartCount}</span>
+              {cartCount > 0 && (
+                <span className="min-w-[20px] h-5 px-1 grid place-items-center rounded-full bg-accent text-white text-[12px] font-semibold tabular-nums">
+                  {cartCount}
+                </span>
+              )}
             </Link>
           </div>
         </div>
@@ -78,60 +71,56 @@ export default function StoreLayout() {
 
       {menu && (
         <div className="fixed inset-0 z-[60] bg-surface md:hidden flex flex-col">
-          <div className="h-16 px-4 flex items-center justify-between border-b border-border">
-            <span className="font-display text-[26px] font-light">{store}</span>
+          <div className="h-14 px-4 flex items-center justify-between border-b border-border">
+            <span className="text-[19px] font-semibold tracking-[-0.02em]">{store}</span>
             <button onClick={() => setMenu(false)} aria-label="Close menu"
-              className="w-12 h-12 grid place-items-center text-3xl leading-none">×</button>
+              className="-mr-2 w-11 h-11 grid place-items-center text-[26px] leading-none">×</button>
           </div>
-          <nav className="flex-1 overflow-y-auto p-4">
-            {LINKS.map((l, i) => (
+          <nav className="flex-1 overflow-y-auto px-5 py-2">
+            {[...LINKS,
+              { to: user ? '/account' : '/sign-in', label: user ? 'My account' : 'Sign in' },
+              { to: '/orders', label: 'Track my order' },
+            ].map(l => (
               <Link key={l.label} to={l.to}
-                className="flex items-baseline gap-4 py-5 border-b border-border">
-                <span className="eyebrow text-muted w-7">{String(i + 1).padStart(2, '0')}</span>
-                <span className="font-display text-[30px] font-light leading-none">{l.label}</span>
+                className="flex items-center justify-between py-4 border-b border-border text-[21px] font-medium tracking-[-0.02em]">
+                {l.label}
+                <span aria-hidden className="text-muted text-[17px]">›</span>
               </Link>
             ))}
-            <Link to={user ? '/account' : '/sign-in'} className="flex items-baseline gap-4 py-5 border-b border-border">
-              <span className="eyebrow text-muted w-7">05</span>
-              <span className="font-display text-[30px] font-light leading-none">{user ? 'My account' : 'Sign in'}</span>
-            </Link>
-            <Link to="/orders" className="flex items-baseline gap-4 py-5">
-              <span className="eyebrow text-muted w-7">06</span>
-              <span className="font-display text-[30px] font-light leading-none">Track my order</span>
-            </Link>
           </nav>
+          <div className="p-5 border-t border-border">
+            <a href="tel:+910000000000" className="quiet-link text-[17px]">Call us on +91 00000 00000</a>
+          </div>
         </div>
       )}
 
-      <main id="main" className={`flex-1 ${pathname === '/' ? '' : 'pt-16 md:pt-20'}`}>
-        <Outlet />
-      </main>
+      <main id="main" className="flex-1"><Outlet /></main>
 
-      <footer className="bg-ink text-white/70 mt-24">
-        <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-16 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+      <footer className="bg-sunk border-t border-border">
+        <div className="max-w-[1400px] mx-auto px-5 md:px-8 py-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 text-[15px]">
           <div className="lg:col-span-2">
-            <p className="font-display text-[34px] font-light text-white leading-none">{store}</p>
-            <p className="mt-4 max-w-sm leading-relaxed">
+            <p className="text-[19px] font-semibold tracking-[-0.02em]">{store}</p>
+            <p className="mt-3 text-muted max-w-sm leading-relaxed">
               Handpicked sarees from trusted shops across India. Every pallu, border and
-              weave photographed close up, so you can see it exactly as you would in the shop.
+              weave photographed close up, so you see it as you would in the shop.
             </p>
           </div>
-          <nav className="flex flex-col gap-3">
-            <p className="eyebrow text-white mb-1">Shop</p>
-            <Link to="/sarees" className="hover:text-white">All sarees</Link>
-            <Link to="/sarees?occasion=Wedding" className="hover:text-white">Wedding</Link>
-            <Link to="/sarees?occasion=Daily" className="hover:text-white">Daily wear</Link>
-            <Link to="/orders" className="hover:text-white">Track my order</Link>
+          <nav className="flex flex-col gap-2.5">
+            <p className="eyebrow mb-1">Shop</p>
+            {LINKS.slice(0, 4).map(l => (
+              <Link key={l.label} to={l.to} className="text-muted hover:text-ink">{l.label}</Link>
+            ))}
+            <Link to="/orders" className="text-muted hover:text-ink">Track my order</Link>
           </nav>
-          <div className="flex flex-col gap-3">
-            <p className="eyebrow text-white mb-1">Talk to us</p>
-            <p>Call or WhatsApp, any day<br />9am to 8pm</p>
-            <a href="tel:+910000000000" className="text-white text-[19px]">+91 00000 00000</a>
-            <Link to="/sell" className="hover:text-white underline underline-offset-4 mt-2">Sell your sarees with us</Link>
+          <div className="flex flex-col gap-2.5">
+            <p className="eyebrow mb-1">Talk to us</p>
+            <p className="text-muted">Any day, 9am to 8pm</p>
+            <a href="tel:+910000000000" className="text-[17px] font-medium">+91 00000 00000</a>
+            <Link to="/sell" className="text-muted hover:text-ink mt-1">Sell your sarees with us</Link>
           </div>
         </div>
-        <div className="border-t border-white/12">
-          <p className="max-w-[1400px] mx-auto px-4 md:px-8 py-6 text-sm">
+        <div className="border-t border-border">
+          <p className="max-w-[1400px] mx-auto px-5 md:px-8 py-5 text-[13px] text-muted">
             © {new Date().getFullYear()} {store}. All prices include taxes.
           </p>
         </div>
@@ -141,13 +130,13 @@ export default function StoreLayout() {
 }
 
 const Bars = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-    <path d="M3 6h18M3 12h18M3 18h18" />
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+    <path d="M3 7h18M3 17h18" />
   </svg>
 );
 
 const Bag = () => (
-  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
     <path d="M5 8h14l-1 12H6L5 8Z" strokeLinejoin="round" /><path d="M9 8V6a3 3 0 0 1 6 0v2" strokeLinecap="round" />
   </svg>
 );
