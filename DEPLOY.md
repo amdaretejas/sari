@@ -105,6 +105,17 @@ the file rather than from you.
 `wrangler.jsonc` sets `not_found_handling: "single-page-application"`, which is
 what makes refreshing on `/saree/abc` work instead of returning 404.
 
+**`VITE_API_URL` is not optional.** The build fails on purpose if it is missing,
+because a site built without it looks fine and then says "We could not reach the
+shop" on every page. Deploy the Render API first and use its address here.
+
+**Attaching `kappat.in`.** Your nameservers already point at Cloudflare, but if
+the domain still shows a parked page then DNS is pointing somewhere else. Open
+the Worker → **Settings** → **Domains & Routes** → **Add** → **Custom domain** →
+`kappat.in`, and again for `www.kappat.in`. Cloudflare replaces the old record
+itself; delete any leftover A or CNAME for `@` or `www` that points at a parking
+or hosting service.
+
 > Do **not** add a `_redirects` file with `/* /index.html 200`. That was the
 > old Pages way. Under Workers assets it is read as a redirect that points at
 > itself, and the deploy fails with "Infinite loop detected in this rule".
