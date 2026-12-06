@@ -19,6 +19,28 @@ file alone. Every value here is final. Where a number is given, use that number.
 
 ---
 
+## Revision — editorial rebuild
+
+The storefront was rebuilt to feel closer to a fashion editorial after the first
+version read as too plain. The palette, contrast table, spacing, tap targets and
+accessibility rules below all still stand. These things changed:
+
+| Was | Now | Why |
+|---|---|---|
+| Martel for display | **Cormorant Garamond 300**, Martel kept as the Devanagari fallback | High-contrast serif at large sizes reads as premium; Devanagari still falls through to Martel, so the Hindi build is unaffected |
+| Boxed 1200px, symmetric | **1400px**, with full-bleed hero, editorial band and closing image | Full-bleed photography is what makes the reference feel expensive |
+| Centred hero, no image | **88vh photograph**, headline broken across three lines, overlaid transparent header | The saree, not the UI, is the first thing seen |
+| Emoji category tiles | **Numbered 01–04 photo tiles** with display-type labels | Emoji read as cheap; numbered indices read as curated |
+| 3:4 product images, rounded | **4:5, square corners**, second photo on hover | A radius crops the border, which is what the buyer came to see |
+| Product card with badges | **Photograph, name, price** only | Restraint; stock warning sits on the image instead |
+| Section heading 22–28px | **Display headings up to 56px**, split across two lines | Scale carries the editorial tone |
+| No motion | **Scroll reveals, fabric-name marquee** | IntersectionObserver and CSS only, no animation library; all of it stops under `prefers-reduced-motion` |
+
+Unchanged and not negotiable: 16px body floor, 48px tap targets, words rather than
+icons, every text pairing at WCAG AA, and no hover-only actions.
+
+---
+
 ## 1. Design principles
 
 1. **The saree is the interface** — UI chrome stays near-neutral and quiet so that

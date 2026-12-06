@@ -32,7 +32,18 @@ export default function Browse() {
   const activeCount = ['fabric', 'occasion', 'colour', 'maxPrice', 'q'].filter(k => params.get(k)).length;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6">
+    <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-8 md:py-12">
+      <div className="flex items-end justify-between gap-6 mb-8">
+        <div>
+          <p className="eyebrow text-muted mb-3">
+            {params.get('occasion') || params.get('fabric') || params.get('colour') || 'Everything we have'}
+          </p>
+          <h1 className="display text-[clamp(2rem,5.5vw,4rem)]">
+            {params.get('q') ? <>Results for<br />&ldquo;{params.get('q')}&rdquo;</> : <>Every<br />saree</>}
+          </h1>
+        </div>
+      </div>
+
       <form className="flex gap-2 mb-5" onSubmit={e => { e.preventDefault(); set('q', search.trim()); }}>
         <Input
           value={search} onChange={e => setSearch(e.target.value)}
@@ -59,7 +70,8 @@ export default function Browse() {
         )}
       </div>
 
-      <p className="text-sm text-muted mb-4" aria-live="polite">
+      <div className="rule mb-4" />
+      <p className="text-sm text-muted mb-7" aria-live="polite">
         {data.loading ? 'Loading sarees...' : `${data.total} saree${data.total === 1 ? '' : 's'}`}
       </p>
 
@@ -67,7 +79,7 @@ export default function Browse() {
         <Grid>{Array.from({ length: 8 }, (_, i) => <ProductCardSkeleton key={i} />)}</Grid>
       ) : data.items.length ? (
         <>
-          <Grid>{data.items.map((p, i) => <ProductCard key={p._id} product={p} priority={i < 4} />)}</Grid>
+          <Grid>{data.items.map((p, i) => <ProductCard key={p._id} product={p} priority={i < 4} index={i} />)}</Grid>
           {data.pages > 1 && (
             <div className="flex justify-center gap-3 mt-12">
               <Button variant="secondary" disabled={data.page <= 1}
@@ -103,5 +115,5 @@ function Chips({ label, value, options, onPick }) {
 }
 
 const Grid = ({ children }) => (
-  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-8">{children}</div>
+  <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-10">{children}</div>
 );

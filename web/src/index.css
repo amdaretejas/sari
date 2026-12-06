@@ -39,7 +39,9 @@
 
   --color-focus:          #0B5FD0;
 
-  --font-display: "Martel", ui-serif, Georgia, "Noto Serif Devanagari", serif;
+  /* Cormorant carries the editorial display type. Devanagari glyphs fall through
+     to Martel automatically, so the Hindi build needs no change here. */
+  --font-display: "Cormorant Garamond", "Martel", ui-serif, Georgia, "Noto Serif Devanagari", serif;
   --font-text:    "Mukta", ui-sans-serif, system-ui, "Noto Sans Devanagari", sans-serif;
   --font-mono:    ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
@@ -102,6 +104,32 @@
   @media (min-width: 768px) { .text-display { font-size: 2.5rem; } }
 
   .pb-safe { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+
+  /* Editorial display type: large, light, tight. Used for hero and section heads. */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  .rule { height: 1px; background: var(--color-border); }
+
+  /* Scroll reveal. Starts hidden only once JS confirms it can reveal it, so the
+     page is still readable if the script never runs. */
+  [data-reveal] { opacity: 0; transform: translateY(18px); }
+  [data-reveal].in { opacity: 1; transform: none; transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out); }
+  @media (prefers-reduced-motion: reduce) { [data-reveal] { opacity: 1; transform: none; } }
+
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .marquee-track { animation: marquee 38s linear infinite; }
+  @media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }
   .h-safe-bar { height: calc(72px + env(safe-area-inset-bottom)); }
 
   .shimmer {

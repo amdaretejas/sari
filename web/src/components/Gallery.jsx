@@ -24,18 +24,18 @@ export default function Gallery({ images = [], video, title }) {
 
   useEffect(() => { setIndex(0); }, [title]);
 
-  if (!slides.length) return <div className="aspect-[3/4] bg-sunk rounded-[16px]" />;
+  if (!slides.length) return <div className="aspect-[4/5] bg-sunk" />;
   const active = slides[Math.min(index, slides.length - 1)];
 
   return (
     <div>
-      <div className="relative bg-sunk md:rounded-[16px] overflow-hidden">
+      <div className="relative bg-sunk overflow-hidden">
         {active.type === 'video' ? (
           <video
             key={active.url}
             src={videoSrc(active.url)} poster={poster(active.url)}
             controls playsInline preload="none"
-            className="w-full aspect-[3/4] object-cover bg-ink"
+            className="w-full aspect-[4/5] object-cover bg-ink"
           />
         ) : (
           <button
@@ -47,17 +47,17 @@ export default function Gallery({ images = [], video, title }) {
             <img
               src={full(active.url)} alt={`${title} — ${active.label}`}
               width="1200" height="1600" decoding="async"
-              className="w-full aspect-[3/4] object-cover photo"
+              className="w-full aspect-[4/5] object-cover photo"
             />
           </button>
         )}
 
-        <span className="absolute top-3 left-3 px-2.5 py-1 rounded-[6px] bg-surface-raised/95 text-[13px] font-medium">
+        <span className="absolute top-3 left-3 px-3 py-1.5 bg-surface-raised/95 eyebrow">
           {active.label}
         </span>
 
         {active.type === 'image' && (
-          <span aria-hidden className="absolute bottom-3 right-3 px-2.5 py-1 rounded-[6px] bg-surface-raised/95 text-[13px]">
+          <span aria-hidden className="absolute bottom-3 right-3 px-3 py-1.5 bg-surface-raised/95 text-[13px]">
             Tap to zoom
           </span>
         )}
@@ -76,12 +76,12 @@ export default function Gallery({ images = [], video, title }) {
               onClick={() => setIndex(i)}
               aria-current={i === index}
               aria-label={s.label}
-              className={`shrink-0 w-[60px] rounded-[6px] overflow-hidden border-2 transition-colors
+              className={`shrink-0 w-[62px] overflow-hidden border-b-2 transition-colors
                 ${i === index ? 'border-accent' : 'border-transparent'}`}
             >
               <img src={thumb(s.type === 'video' ? poster(s.url) : s.url)} alt=""
-                width="60" height="80" loading="lazy"
-                className="w-[60px] h-[80px] object-cover bg-sunk photo" />
+                width="62" height="78" loading="lazy"
+                className="w-[62px] h-[78px] object-cover bg-sunk photo" />
               <span className="block text-[11px] leading-tight py-1 text-muted truncate">{s.label}</span>
             </button>
           ))}

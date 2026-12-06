@@ -39,23 +39,22 @@ export default function Product() {
 
   return (
     <div className="pb-28 md:pb-12">
-      <div className="max-w-[1120px] mx-auto md:px-6 md:py-6 md:grid md:grid-cols-2 md:gap-10 md:items-start">
+      <div className="max-w-[1400px] mx-auto md:px-8 md:py-10 md:grid md:grid-cols-[1.1fr_1fr] md:gap-14 md:items-start">
         <div className="md:sticky md:top-20">
           <Gallery images={p.images} video={p.video} title={p.title} />
         </div>
 
         <div className="px-4 md:px-0 pt-5 md:pt-0">
           {p.shop?.name && (
-            <p className="text-[15px] text-muted mb-1.5">
-              Sold by <span className="text-ink">{p.shop.name}</span>
-              {p.shop.city && <>, {p.shop.city}</>}
+            <p className="eyebrow text-muted mb-4">
+              {p.shop.name}{p.shop.city && <> · {p.shop.city}</>}
             </p>
           )}
 
-          <h1 className="mb-3">{p.title}</h1>
+          <h1 className="display text-[clamp(1.75rem,3.4vw,2.75rem)] mb-4">{p.title}</h1>
 
           <div className="flex items-baseline gap-3 flex-wrap">
-            <span className="font-display text-[24px] md:text-[28px] font-bold tabular-nums">{rupees(p.pricePaise)}</span>
+            <span className="font-display font-light text-[32px] md:text-[38px] leading-none tabular-nums">{rupees(p.pricePaise)}</span>
             {off > 0 && (
               <>
                 <span className="text-muted line-through tabular-nums">{rupees(p.mrpPaise)}</span>
@@ -101,9 +100,10 @@ export default function Product() {
       </div>
 
       {data.related?.length > 0 && (
-        <section className="max-w-[1120px] mx-auto px-4 md:px-6 mt-12">
-          <h2 className="mb-4">You may also like</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-8">
+        <section className="max-w-[1400px] mx-auto px-4 md:px-8 mt-20">
+          <div className="rule mb-6" />
+          <h2 className="display text-[clamp(1.75rem,4vw,2.75rem)] mb-8">You may<br />also like</h2>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-10">
             {data.related.slice(0, 4).map(r => <ProductCard key={r._id} product={r} />)}
           </div>
         </section>
@@ -169,8 +169,8 @@ const Assure = ({ children }) => (
 );
 
 const Loading = () => (
-  <div className="max-w-[1120px] mx-auto md:px-6 md:py-6 md:grid md:grid-cols-2 md:gap-10">
-    <Box className="aspect-[3/4] md:rounded-[16px] rounded-none" />
+  <div className="max-w-[1400px] mx-auto md:px-8 md:py-10 md:grid md:grid-cols-[1.1fr_1fr] md:gap-14">
+    <Box className="aspect-[4/5] rounded-none" />
     <div className="px-4 md:px-0 pt-5 flex flex-col gap-3">
       <Box className="h-4 w-32" /><Box className="h-7 w-3/4" /><Box className="h-7 w-28" />
       <Box className="h-12 w-full mt-4" /><Box className="h-40 w-full" />
