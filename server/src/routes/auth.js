@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { loginWithGoogle, signToken, requireAuth } from '../auth.js';
-import { Shop } from '../models.js';
+import { Shop, User } from '../models.js';
 
 const r = Router();
 
@@ -14,6 +14,25 @@ r.post('/google', async (req, res) => {
     console.error('google login failed', e.message);
     res.status(401).json({ error: 'Could not sign you in with Google' });
   }
+});
+
+/**
+ * Local preview sign-in. Exists only when DEV_LOGIN=true and never in
+ * production, because it hands out a session for any email with no password.
+ */
+r.post('/dev', async (req, res) => {
+  if (process.env.DEV_LOGIN !== 'true' || process.env.NODE_ENV === 'production') {
+    return res.status(404).json({ error: 'Not found' });
+  }
+  const email = String(req.body?.email || '').toLowerCase().trim();
+  const role = ['customer', 'seller', 'admin'].includes(req.body?.role) ? req.body.role : 'customer';
+  if (!email) return res.status(400).json({ error: 'Email required' });
+
+  let user = await User.findOne({ email });
+  if (!user) user = await User.create({ email, name: req.body?.name || email.split('@')[0], role });
+  else if (user.role !== role) { user.role = role; await user.save(); }
+
+  res.json({ token: signToken(user), user: publicUser(user) });
 });
 
 r.get('/me', requireAuth, async (req, res) => {

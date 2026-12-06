@@ -1,4 +1,6 @@
-const BASE = (import.meta.env.VITE_API_URL || 'http://localhost:4000').replace(/\/$/, '');
+// Empty in development: requests go to the same origin and Vite proxies them to
+// the API (see vite.config.js). Cloudflare Pages sets VITE_API_URL in production.
+const BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
 const TOKEN_KEY = 'saree_token';
 export const getToken = () => localStorage.getItem(TOKEN_KEY);

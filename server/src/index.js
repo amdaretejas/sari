@@ -34,7 +34,8 @@ app.get('/api/config', (_req, res) => res.json({
   googleClientId: process.env.GOOGLE_CLIENT_ID || '',
   shippingPaise: Math.round(Number(process.env.SHIPPING_FEE || 79) * 100),
   freeShippingAbovePaise: Math.round(Number(process.env.FREE_SHIPPING_ABOVE || 1500) * 100),
-  storeName: process.env.MAIL_FROM_NAME || 'Saree Store',
+  storeName: process.env.MAIL_FROM_NAME || 'Kappat',
+  devLogin: process.env.DEV_LOGIN === 'true' && process.env.NODE_ENV !== 'production',
 }));
 
 app.use('/api/auth', rateLimit({ windowMs: 60_000, limit: 20 }), authRoutes);

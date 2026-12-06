@@ -133,20 +133,71 @@ Only after all eight steps work should you give the link to a real customer.
 
 ---
 
-## Running it on your own computer
+## Looking at the site on your own computer
+
+Nothing to sign up for and nothing to configure. You need two terminals.
+
+**Terminal 1 — the API and a temporary database**
+
+```bash
+cd server
+npm install
+npm run demo
+```
+
+It starts a throwaway database inside itself, fills it with 12 demo sarees from
+two demo shops, and prints `Demo API ready`.
+
+**Terminal 2 — the website**
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+Open **<http://localhost:5173>**.
+
+### Looking around
+
+Google sign-in is not set up locally, so **Sign in** shows three buttons instead:
+
+| Button | Takes you to |
+|---|---|
+| Look around as a customer | Buy a saree, pay, enter a UPI reference, track the order |
+| Open the shop owner panel | Add a saree with photos, see orders and your money |
+| Open the admin panel | Approve shops, verify payments, pay shop owners |
+
+Try this path to see the whole business in five minutes:
+
+1. Browse the home page, open any saree, **tap a photo to magnify it**.
+2. Buy now → Place order → you reach the UPI payment screen with a live QR.
+3. Type any 12 digits as the reference and press **I have paid**.
+4. Sign out → sign in as **admin** → Orders and payments → **I found this payment**.
+5. Payouts → see what the shop is owed after your commission.
+
+### Things that will not work locally
+
+- **Photo upload** in the seller panel needs Cloudinary. The demo sarees use
+  placeholder photographs, so the layout and feel are real but the pictures are
+  not sarees. Add your Cloudinary keys (step 2 above) to upload real ones.
+- **Emails** need Brevo. Orders still work; no email is sent.
+- **The UPI QR** is a real, scannable QR, but it points at a dummy UPI id.
+- Everything is wiped when you stop Terminal 1. That is deliberate.
+
+### If it says the port is in use
+
+Something else is already on port 4000. Either close it, or run both on a
+different port:
 
 ```bash
 # terminal 1
 cd server
-cp .env.example .env        # then fill in the real values
-npm install
-npm run dev                 # http://localhost:4000
+PORT=4001 npm run demo          # Windows PowerShell:  $env:PORT=4001; npm run demo
 
 # terminal 2
 cd web
-echo "VITE_API_URL=http://localhost:4000" > .env.local
-npm install
-npm run dev                 # http://localhost:5173
+API_PORT=4001 npm run dev       # Windows PowerShell:  $env:API_PORT=4001; npm run dev
 ```
 
 ---

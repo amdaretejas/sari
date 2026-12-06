@@ -35,9 +35,10 @@ export default function Account({ signInOnly }) {
         </p>
         {error && <div className="mb-4 text-left"><ErrorNote>{error}</ErrorNote></div>}
         <div ref={btnRef} className="flex justify-center min-h-[44px]" />
-        {!config?.googleClientId && (
+        {!config?.googleClientId && !config?.devLogin && (
           <p className="text-sm text-muted mt-4">Sign-in is being set up. Please try again shortly.</p>
         )}
+        {config?.devLogin && <DevSignIn next={next} setError={setError} />}
       </div>
     );
   }
@@ -89,6 +90,31 @@ function Profile({ user, setUser, signOut, nav }) {
 
       <div className="mt-5 text-center">
         <Button variant="ghost" onClick={() => { signOut(); nav('/'); }}>Sign out</Button>
+      </div>
+    </div>
+  );
+}
+
+/** Local preview only. The server refuses this route unless DEV_LOGIN is set. */
+function DevSignIn({ next, setError }) {
+  const { signInDev } = useApp();
+  const nav = useNavigate();
+  const go = async role => {
+    setError('');
+    try {
+      await signInDev(`${role}@kappat.in`, role);
+      nav(role === 'admin' ? '/admin' : role === 'seller' ? '/seller' : next, { replace: true });
+    } catch (e) { setError(e.message); }
+  };
+  return (
+    <div className="mt-8 pt-6 border-t border-border text-left">
+      <p className="text-sm text-muted mb-3 text-center">
+        Local preview — Google sign-in is not set up, so pick a role to look around.
+      </p>
+      <div className="flex flex-col gap-2">
+        <Button variant="secondary" onClick={() => go('customer')}>Look around as a customer</Button>
+        <Button variant="secondary" onClick={() => go('seller')}>Open the shop owner panel</Button>
+        <Button variant="secondary" onClick={() => go('admin')}>Open the admin panel</Button>
       </div>
     </div>
   );

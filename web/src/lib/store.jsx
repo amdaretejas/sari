@@ -40,6 +40,14 @@ export function AppProvider({ children }) {
     return u;
   }, []);
 
+  // Local preview only; the API refuses this unless DEV_LOGIN is set on the server.
+  const signInDev = useCallback(async (email, role) => {
+    const { token, user: u } = await api('/api/auth/dev', { method: 'POST', body: { email, role } });
+    setToken(token);
+    setUser(u);
+    return u;
+  }, []);
+
   const signOut = useCallback(() => { setToken(null); setUser(null); }, []);
 
   const addToCart = useCallback((product, qty = 1) => {
@@ -76,12 +84,12 @@ export function AppProvider({ children }) {
     ? config.shippingPaise : 0;
 
   const value = useMemo(() => ({
-    user, setUser, config, ready, signIn, signOut,
+    user, setUser, config, ready, signIn, signInDev, signOut,
     cart, addToCart, setQty, clearCart,
     cartCount: cart.reduce((s, l) => s + l.qty, 0),
     subtotalPaise, shippingPaise, totalPaise: subtotalPaise + shippingPaise,
     toast, showToast,
-  }), [user, config, ready, cart, subtotalPaise, shippingPaise, toast, signIn, signOut, addToCart, setQty, clearCart, showToast]);
+  }), [user, config, ready, cart, subtotalPaise, shippingPaise, toast, signIn, signInDev, signOut, addToCart, setQty, clearCart, showToast]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

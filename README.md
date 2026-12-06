@@ -1,6 +1,8 @@
-# Saree Marketplace
+# Kappat — sarees online
 
-An online saree shop where offline shop owners list their stock, customers buy
+<https://kappat.in>
+
+An online saree marketplace where offline shop owners list their stock, customers buy
 with UPI, and the platform collects the payment and settles with the shop.
 
 ## Layout
@@ -39,9 +41,17 @@ from the database, never trusted from the browser.
 > gateway (Razorpay Route, Cashfree Easy Split) as soon as volume justifies it.
 > The payment code is deliberately isolated so that swap is small.
 
-## Running locally
+## Looking at it locally
 
-See [DEPLOY.md](DEPLOY.md#running-it-on-your-own-computer).
+Two terminals, nothing to sign up for:
+
+```bash
+cd server && npm install && npm run demo   # API + temporary database + demo sarees
+cd web    && npm install && npm run dev    # http://localhost:5173
+```
+
+Sign-in offers customer, shop owner and admin buttons in local mode.
+Full detail in [DEPLOY.md](DEPLOY.md#looking-at-the-site-on-your-own-computer).
 
 ## Tests
 
