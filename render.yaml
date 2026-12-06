@@ -1,0 +1,50 @@
+# Render Blueprint. In Render choose New -> Blueprint and pick this repo;
+# it fills in the build settings. You still type the secret values yourself,
+# because none of them belong in git.
+services:
+  - type: web
+    name: kappat-api
+    runtime: node
+    region: singapore          # closest Render region to India
+    plan: free                 # move to starter before taking real orders
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true    # Render makes a long random one for you
+      - key: COMMISSION_PCT
+        value: "10"
+      - key: SHIPPING_FEE
+        value: "79"
+      - key: FREE_SHIPPING_ABOVE
+        value: "1500"
+      - key: MAIL_FROM_NAME
+        value: Kappat
+      - key: MAIL_FROM_EMAIL
+        value: orders@kappat.in
+      - key: UPI_PAYEE_NAME
+        value: Kappat
+      # --- you must fill these in the Render dashboard ---
+      - key: MONGODB_URI
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: ADMIN_EMAILS
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: UPI_ID
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
