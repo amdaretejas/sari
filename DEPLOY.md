@@ -185,20 +185,46 @@ Try this path to see the whole business in five minutes:
 - **The UPI QR** is a real, scannable QR, but it points at a dummy UPI id.
 - Everything is wiped when you stop Terminal 1. That is deliberate.
 
-### If it says the port is in use
+### If something goes wrong
 
-Something else is already on port 4000. Either close it, or run both on a
-different port:
+**"We could not reach the shop" on the home page.** Terminal 1 is not running, or
+you started Terminal 2 before Terminal 1. Stop both, start Terminal 1 first, wait
+for `Demo API ready`, then start Terminal 2.
 
-```bash
-# terminal 1
-cd server
-PORT=4001 npm run demo          # Windows PowerShell:  $env:PORT=4001; npm run demo
+**Ports.** You do not need to pick one. The API takes the first free port from
+4000 upwards and writes it to `.demo-port`; the website reads that file. If you
+had the site open before, **close both terminals and start again** so the website
+picks up the new port.
 
-# terminal 2
-cd web
-API_PORT=4001 npm run dev       # Windows PowerShell:  $env:API_PORT=4001; npm run dev
-```
+---
+
+## Switching from demo data to your own
+
+Once you have the accounts above, you stop using `npm run demo` and run the real
+thing against your own database.
+
+1. Open `server/.env` — it is already there, with every value blank and a comment
+   above it saying exactly where to get it. Fill it in and save.
+2. Put the demo sarees into your real database so the site is not empty:
+   ```bash
+   cd server
+   npm run seed
+   ```
+   This refuses to do anything if the database already has products, so it can
+   never overwrite real stock.
+3. Run it for real:
+   ```bash
+   # terminal 1
+   cd server
+   npm run dev
+
+   # terminal 2
+   cd web
+   npm run dev
+   ```
+
+Now Google sign-in, photo upload and emails all work, exactly as they will on the
+live site. Delete the demo sarees from the seller panel when you have real ones.
 
 ---
 

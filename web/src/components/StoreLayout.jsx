@@ -17,7 +17,7 @@ export default function StoreLayout() {
       <header className="sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-border">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center gap-4">
           <Link to="/" className="font-display text-[22px] tracking-tight shrink-0">
-            {config?.storeName || 'Sarees'}
+            {config?.storeName || 'Kappat'}
           </Link>
 
           <nav className="hidden md:flex items-center gap-1 ml-4 text-[15px]">
@@ -59,7 +59,7 @@ export default function StoreLayout() {
       <footer className="mt-20 border-t border-border bg-sunk">
         <div className="max-w-6xl mx-auto px-4 py-10 grid gap-8 sm:grid-cols-3 text-[15px]">
           <div>
-            <p className="font-display text-lg mb-2">{config?.storeName || 'Sarees'}</p>
+            <p className="font-display text-lg mb-2">{config?.storeName || 'Kappat'}</p>
             <p className="text-muted">Handpicked sarees from trusted shops across India, delivered to your door.</p>
           </div>
           <div className="flex flex-col gap-2">
@@ -72,7 +72,7 @@ export default function StoreLayout() {
             <p className="mt-1 text-ink font-medium">+91 00000 00000</p>
           </div>
         </div>
-        <p className="text-center text-sm text-muted pb-8">© {new Date().getFullYear()} {config?.storeName || 'Sarees'}</p>
+        <p className="text-center text-sm text-muted pb-8">© {new Date().getFullYear()} {config?.storeName || 'Kappat'}</p>
       </footer>
     </div>
   );

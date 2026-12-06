@@ -8,9 +8,10 @@
   },
   "scripts": {
     "start": "node src/index.js",
-    "dev": "node --watch src/index.js",
+    "dev": "node --env-file-if-exists=.env --watch src/index.js",
     "test": "node --test",
-    "demo": "node src/demo.js"
+    "demo": "node src/demo.js",
+    "seed": "node --env-file-if-exists=.env src/seed-cli.js"
   },
   "dependencies": {
     "cloudinary": "^2.5.1",

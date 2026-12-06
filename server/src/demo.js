@@ -3,40 +3,20 @@
  * demo sarees and runs the API. Nothing is installed and no account is needed.
  * Data is wiped every time you stop it. Never use this to serve real customers.
  */
-import { createServer } from 'node:net';
 import { MongoMemoryServer } from 'mongodb-memory-server';
+import { findFreePort, publishPort } from './port.js';
 
 if (process.env.NODE_ENV === 'production') {
   console.error('demo mode must never run in production');
   process.exit(1);
 }
 
-const port = Number(process.env.PORT || 4000);
+const port = process.env.PORT
+  ? Number(process.env.PORT)
+  : await findFreePort(4000);
 
-// A stale server on the port gives a confusing stack trace, so check first.
-await new Promise((resolve, reject) => {
-  const probe = createServer();
-  probe.once('error', e => {
-    console.error(
-      e.code === 'EADDRINUSE'
-        ? `
-Port ${port} is already being used by something else.
-` +
-          `Close the other program, or start this one on a different port:
-` +
-          `  Windows:  $env:PORT=4001; npm run demo
-` +
-          `  Mac/Linux: PORT=4001 npm run demo
-` +
-          `Then start the website with:  API_PORT=4001 npm run dev
-`
-        : e.message,
-    );
-    process.exit(1);
-  });
-  probe.once('listening', () => probe.close(resolve));
-  probe.listen(port);
-}).catch(reject => { throw reject; });
+publishPort(port);
+process.env.PORT = String(port);
 
 console.log('starting a temporary database...');
 const mongod = await MongoMemoryServer.create();
@@ -56,14 +36,24 @@ await seedDemoData();
 
 await import('./index.js');
 
-console.log(`
-  Demo API ready. Now open a second terminal and run:
+console.log(
+  `
+  ----------------------------------------------
 ` +
-            `    cd web
-    npm run dev
+  `  Demo API ready on port ${port}.
 
-  Then open http://localhost:5173
-`);
+` +
+  `  Now open a SECOND terminal and run:
+` +
+  `      cd web
+      npm run dev
+
+` +
+  `  Then open  http://localhost:5173
+` +
+  `  ----------------------------------------------
+`,
+);
 
 const stop = async () => { await mongod.stop(); process.exit(0); };
 process.on('SIGINT', stop);

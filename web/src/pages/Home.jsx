@@ -61,9 +61,14 @@ export default function Home() {
           <Grid>{state.items.slice(0, 12).map((p, i) => <ProductCard key={p._id} product={p} priority={i < 4} />)}</Grid>
         ) : (
           <EmptyState
-            icon="🥻"
-            title="No sarees listed yet"
-            body={state.failed ? 'We could not load the sarees. Please check your connection and try again.' : 'Our shops are adding their collections right now. Please check back soon.'}
+            icon={state.failed ? '📡' : '🥻'}
+            title={state.failed ? 'We could not reach the shop' : 'No sarees listed yet'}
+            body={state.failed
+              ? 'Please check your internet connection and try again.'
+              : 'Our shops are adding their collections right now. Please check back soon.'}
+            action={state.failed
+              ? <Button size="lg" onClick={() => window.location.reload()}>Try again</Button>
+              : undefined}
           />
         )}
       </section>

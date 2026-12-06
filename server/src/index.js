@@ -54,5 +54,11 @@ app.use((err, _req, res, _next) => {
 
 const port = process.env.PORT || 4000;
 connectDb()
-  .then(() => app.listen(port, () => console.log(`api on :${port}`)))
+  .then(() => app.listen(port, async () => {
+    console.log(`api on :${port}`);
+    // Lets the dev server find us without being told. Never in production.
+    if (process.env.NODE_ENV !== 'production') {
+      try { (await import('./port.js')).publishPort(port); } catch { /* read-only disk is fine */ }
+    }
+  }))
   .catch(e => { console.error('startup failed:', e.message); process.exit(1); });
