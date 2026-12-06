@@ -1,21 +1,23 @@
 import { forwardRef } from 'react';
 
-const base = 'inline-flex items-center justify-center gap-2 font-medium rounded-full ' +
+const base = 'inline-flex items-center justify-center gap-2 font-medium rounded-full whitespace-nowrap ' +
   'transition-[background-color,color,transform] duration-150 active:scale-[0.98] ' +
-  'disabled:opacity-50 disabled:pointer-events-none select-none';
+  'disabled:opacity-40 disabled:pointer-events-none select-none';
 
 const variants = {
   // 52px tall: comfortable for a thumb, and for anyone with less steady hands
   primary: 'bg-accent text-white hover:bg-accent-hover',
-  secondary: 'bg-raised text-ink border border-border-strong hover:bg-sunk',
+  secondary: 'bg-sunk text-ink hover:bg-border/60',
   ghost: 'text-ink hover:bg-sunk',
   danger: 'bg-danger text-white hover:brightness-90',
 };
 
 const sizes = {
   lg: 'h-[52px] px-7 text-[17px]',
-  md: 'h-11 px-5 text-[15px]',
-  sm: 'h-9 px-4 text-sm',
+  md: 'h-11 px-5 text-[16px]',
+  // sm is still 36px tall, so it only belongs in the seller and admin tools
+  // where a mouse is in use. Never on the storefront.
+  sm: 'h-9 px-4 text-[14px]',
 };
 
 export const Button = forwardRef(function Button(
@@ -37,7 +39,7 @@ export const Spinner = ({ className = '' }) => (
 export function Field({ label, hint, error, required, children, id }) {
   return (
     <label className="block" htmlFor={id}>
-      <span className="block text-[15px] font-medium mb-1.5">
+      <span className="block text-[15px] font-medium mb-1.5 text-ink">
         {label}{required && <span className="text-danger ml-0.5" aria-hidden>*</span>}
       </span>
       {children}
@@ -48,9 +50,9 @@ export function Field({ label, hint, error, required, children, id }) {
   );
 }
 
-const inputCls = 'w-full h-12 px-4 rounded-[14px] bg-raised border border-border ' +
-  'placeholder:text-muted/70 focus:border-accent focus:outline-none ' +
-  'focus:ring-2 focus:ring-accent/20 transition-colors';
+const inputCls = 'w-full h-12 px-3.5 rounded-[12px] bg-raised border border-border-strong/60 ' +
+  'placeholder:text-muted/80 focus:border-accent focus:outline-none ' +
+  'focus:ring-[3px] focus:ring-accent/15 transition-[border-color,box-shadow]';
 
 export const Input = forwardRef(function Input({ className = '', ...p }, ref) {
   return <input ref={ref} className={`${inputCls} ${className}`} {...p} />;
@@ -80,18 +82,19 @@ export function Checkbox({ label, ...p }) {
 export function Badge({ tone = 'neutral', children }) {
   const tones = {
     neutral: 'bg-sunk text-muted',
+    ink: 'bg-ink text-white',
     success: 'bg-success-soft text-success',
-    warn: 'bg-[#FDF6E7] text-gold',
+    warn: 'bg-gold-soft text-gold-ink',
     danger: 'bg-danger-soft text-danger',
     accent: 'bg-accent-soft text-accent',
   };
-  return <span className={`inline-flex items-center h-6 px-2.5 rounded-full text-xs font-medium ${tones[tone]}`}>{children}</span>;
+  return <span className={`inline-flex items-center h-[26px] px-2.5 rounded-full text-[13px] font-medium ${tones[tone]}`}>{children}</span>;
 }
 
 export function QuantityStepper({ value, min = 1, max = 10, onChange, label = 'Quantity' }) {
   const btn = 'w-11 h-11 grid place-items-center text-xl text-ink disabled:opacity-30';
   return (
-    <div className="inline-flex items-center rounded-full border border-border-strong bg-raised" role="group" aria-label={label}>
+    <div className="inline-flex items-center rounded-full bg-sunk" role="group" aria-label={label}>
       <button type="button" className={btn} onClick={() => onChange(value - 1)} disabled={value <= min} aria-label="Reduce quantity">−</button>
       <span className="w-8 text-center tabular-nums font-medium" aria-live="polite">{value}</span>
       <button type="button" className={btn} onClick={() => onChange(value + 1)} disabled={value >= max} aria-label="Increase quantity">+</button>
@@ -102,9 +105,9 @@ export function QuantityStepper({ value, min = 1, max = 10, onChange, label = 'Q
 export function EmptyState({ icon = '🧺', title, body, action }) {
   return (
     <div className="text-center py-16 px-6">
-      <div className="text-5xl mb-4" aria-hidden>{icon}</div>
-      <h2 className="text-xl mb-2">{title}</h2>
-      {body && <p className="text-muted max-w-sm mx-auto mb-6">{body}</p>}
+      <div className="text-[44px] mb-3" aria-hidden>{icon}</div>
+      <h2 className="headline text-[22px] mb-2">{title}</h2>
+      {body && <p className="text-muted max-w-sm mx-auto mb-6 leading-relaxed">{body}</p>}
       {action}
     </div>
   );
@@ -113,8 +116,36 @@ export function EmptyState({ icon = '🧺', title, body, action }) {
 export function ErrorNote({ children }) {
   if (!children) return null;
   return (
-    <p role="alert" className="flex items-start gap-2 text-[15px] text-danger bg-danger-soft rounded-[14px] px-4 py-3">
+    <p role="alert" className="flex items-start gap-2 text-[15px] text-danger-ink bg-danger-soft rounded-[12px] px-4 py-3">
       <span aria-hidden>⚠</span><span>{children}</span>
     </p>
+  );
+}
+
+/** A page section inside the seller or admin tools. */
+export function Panel({ title, hint, action, children, className = '' }) {
+  return (
+    <section className={`bg-raised rounded-[16px] border border-border ${className}`}>
+      {(title || action) && (
+        <header className="flex items-start gap-3 px-4 sm:px-5 py-4 border-b border-border">
+          <div className="min-w-0 flex-1">
+            {title && <h2 className="text-[17px]">{title}</h2>}
+            {hint && <p className="text-[14px] text-muted mt-0.5">{hint}</p>}
+          </div>
+          {action}
+        </header>
+      )}
+      {children}
+    </section>
+  );
+}
+
+/** Label and value, stacked on a phone and side by side on a laptop. */
+export function Row({ label, children, mono }) {
+  return (
+    <div className="flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-4 py-2">
+      <dt className="w-full sm:w-40 shrink-0 text-[14px] text-muted">{label}</dt>
+      <dd className={`text-[15px] ${mono ? 'font-mono' : ''}`}>{children}</dd>
+    </div>
   );
 }

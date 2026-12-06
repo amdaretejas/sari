@@ -21,7 +21,7 @@ export default function Orders() {
 
   useEffect(() => { api('/api/orders').then(d => setItems(d.items)).catch(() => setItems([])); }, []);
 
-  if (!items) return <div className="max-w-2xl mx-auto px-4 py-10 flex flex-col gap-3">{[0, 1, 2].map(i => <Box key={i} className="h-24" />)}</div>;
+  if (!items) return <div className="max-w-2xl mx-auto px-5 md:px-8 py-10 flex flex-col gap-3">{[0, 1, 2].map(i => <Box key={i} className="h-24" />)}</div>;
 
   if (!items.length) {
     return <EmptyState icon="📦" title="No orders yet"
@@ -30,7 +30,7 @@ export default function Orders() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-6">
+    <div className="max-w-2xl mx-auto px-5 md:px-8 py-6">
       <h1 className="mb-5">My orders</h1>
       <ul className="flex flex-col gap-3">
         {items.map(o => {
@@ -38,7 +38,7 @@ export default function Orders() {
           return (
             <li key={o._id}>
               <Link to={`/orders/${o._id}`}
-                className="flex gap-3 p-3 bg-raised rounded-[16px] shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-raise)] transition-shadow">
+                className="flex gap-3 p-3 bg-raised rounded-[16px] border border-border hover:shadow-[var(--shadow-raise)] transition-shadow">
                 <div className="flex -space-x-3 shrink-0">
                   {o.items.slice(0, 2).map(i => (
                     <img key={i.product} src={thumb(i.image)} alt="" width="56" height="75"

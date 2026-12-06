@@ -4,13 +4,16 @@ import { api } from '../../lib/api.js';
 import { rupees } from '../../lib/money.js';
 import { thumb } from '../../lib/cloudinary.js';
 import { Button, Badge, EmptyState, ErrorNote } from '../../components/ui.jsx';
+import PanelPage from '../../components/PanelPage.jsx';
 import { Box } from '../../components/Skeleton.jsx';
 
 export default function Products() {
   const [items, setItems] = useState(null);
   const [error, setError] = useState('');
 
-  const load = () => api('/api/seller/products').then(d => setItems(d.items)).catch(e => { setError(e.message); setItems([]); });
+  const load = () => api('/api/seller/products')
+    .then(d => setItems(d.items))
+    .catch(e => { setError(e.message); setItems([]); });
   useEffect(() => { load(); }, []);
 
   const remove = async id => {
@@ -20,58 +23,56 @@ export default function Products() {
   };
 
   return (
-    <div>
-      <div className="flex items-center justify-between gap-3 mb-5">
-        <h1>My sarees</h1>
-        <Link to="/seller/new"><Button>Add a saree</Button></Link>
-      </div>
-
+    <PanelPage
+      title="My sarees"
+      action={<Link to="/seller/new"><Button>Add a saree</Button></Link>}
+    >
       {error && <div className="mb-4"><ErrorNote>{error}</ErrorNote></div>}
 
       {!items ? (
         <div className="flex flex-col gap-2">{[0, 1, 2].map(i => <Box key={i} className="h-20" />)}</div>
       ) : !items.length ? (
-        <EmptyState icon="🥻" title="No sarees added yet"
-          body="Add your first saree with good photos of the pallu, border and fabric. That is what makes buyers press Buy."
-          action={<Link to="/seller/new"><Button size="lg">Add my first saree</Button></Link>} />
-      ) : (
-        <div className="bg-raised rounded-[16px] shadow-[var(--shadow-card)] overflow-hidden">
-          <table className="w-full text-[15px]">
-            <thead className="bg-sunk text-left text-[13px] text-muted">
-              <tr>
-                <th className="px-4 py-2 font-medium">Saree</th>
-                <th className="px-4 py-2 font-medium">Price</th>
-                <th className="px-4 py-2 font-medium">Stock</th>
-                <th className="px-4 py-2 font-medium">Status</th>
-                <th className="px-4 py-2" />
-              </tr>
-            </thead>
-            <tbody>
-              {items.map(p => (
-                <tr key={p._id} className="border-t border-border">
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <img src={thumb(p.images?.[0]?.url)} alt="" className="w-10 h-[53px] object-cover rounded-[4px] bg-sunk" />
-                      <Link to={`/seller/product/${p._id}`} className="hover:text-accent line-clamp-2">{p.title}</Link>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3 tabular-nums">{rupees(p.pricePaise)}</td>
-                  <td className="px-4 py-3 tabular-nums">{p.stock}</td>
-                  <td className="px-4 py-3">
-                    <Badge tone={p.status === 'active' ? 'success' : 'neutral'}>
-                      {p.status === 'active' ? 'On the website' : 'Draft'}
-                    </Badge>
-                  </td>
-                  <td className="px-4 py-3 text-right whitespace-nowrap">
-                    <Link to={`/seller/product/${p._id}`} className="text-accent underline underline-offset-4 mr-4">Edit</Link>
-                    <button onClick={() => remove(p._id)} className="text-muted hover:text-danger underline underline-offset-4">Remove</button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="bg-raised rounded-[16px] border border-border">
+          <EmptyState icon="🥻" title="No sarees added yet"
+            body="Add your first saree with clear photos of the pallu, border and fabric. That is what makes a buyer press Buy."
+            action={<Link to="/seller/new"><Button size="lg">Add my first saree</Button></Link>} />
         </div>
+      ) : (
+        <ul className="flex flex-col gap-2.5">
+          {items.map(p => (
+            <li key={p._id}
+              className="bg-raised rounded-[14px] border border-border p-3 flex gap-3 items-start sm:items-center">
+              <img src={thumb(p.images?.[0]?.url)} alt=""
+                className="w-14 h-[70px] sm:w-12 sm:h-[60px] object-cover rounded-[8px] bg-sunk shrink-0" />
+
+              <div className="min-w-0 flex-1">
+                <Link to={`/seller/product/${p._id}`}
+                  className="block text-[15px] leading-snug line-clamp-2 hover:text-accent">
+                  {p.title}
+                </Link>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-[14px] text-muted">
+                  <span className="font-semibold text-ink tabular-nums">{rupees(p.pricePaise)}</span>
+                  <span className="tabular-nums">{p.stock} in stock</span>
+                  <Badge tone={p.status === 'active' ? 'success' : 'neutral'}>
+                    {p.status === 'active' ? 'On the website' : 'Draft'}
+                  </Badge>
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-end sm:items-center gap-1 sm:gap-2 shrink-0">
+                <Link to={`/seller/product/${p._id}`}
+                  className="h-10 px-3 inline-flex items-center rounded-full text-[14px] text-accent hover:bg-accent-soft">
+                  Edit
+                </Link>
+                <button onClick={() => remove(p._id)}
+                  className="h-10 px-3 inline-flex items-center rounded-full text-[14px] text-muted hover:text-danger hover:bg-danger-soft">
+                  Remove
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
-    </div>
+    </PanelPage>
   );
 }

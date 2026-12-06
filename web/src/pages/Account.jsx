@@ -28,7 +28,7 @@ export default function Account({ signInOnly }) {
 
   if (!user) {
     return (
-      <div className="max-w-sm mx-auto px-4 py-14 text-center">
+      <div className="max-w-sm mx-auto px-5 md:px-8 py-14 text-center">
         <h1 className="mb-2">Sign in</h1>
         <p className="text-muted mb-7">
           Use your Google account. No password to remember, and we never see it.
@@ -63,10 +63,10 @@ function Profile({ user, setUser, signOut, nav }) {
   };
 
   return (
-    <div className="max-w-md mx-auto px-4 py-6">
+    <div className="max-w-md mx-auto px-5 md:px-8 py-6">
       <h1 className="mb-5">My account</h1>
 
-      <form onSubmit={save} className="bg-raised rounded-[16px] shadow-[var(--shadow-card)] p-5 flex flex-col gap-4">
+      <form onSubmit={save} className="bg-raised rounded-[16px] border border-border p-5 flex flex-col gap-4">
         <Field label="Email" id="email" hint="This cannot be changed">
           <Input id="email" value={user.email} readOnly className="bg-sunk" />
         </Field>
@@ -81,7 +81,7 @@ function Profile({ user, setUser, signOut, nav }) {
         <Button type="submit" loading={busy}>{saved ? 'Saved' : 'Save'}</Button>
       </form>
 
-      <nav className="mt-5 flex flex-col bg-raised rounded-[16px] shadow-[var(--shadow-card)] overflow-hidden">
+      <nav className="mt-5 flex flex-col bg-raised rounded-[16px] border border-border overflow-hidden">
         <Row to="/orders">My orders</Row>
         {user.role === 'customer' && <Row to="/sell">Sell your sarees with us</Row>}
         {(user.role === 'seller' || user.role === 'admin') && <Row to="/seller">Seller panel</Row>}

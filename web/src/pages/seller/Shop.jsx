@@ -38,19 +38,20 @@ export default function Shop() {
   const tone = { approved: 'success', pending: 'warn', suspended: 'danger' }[shop.status];
 
   return (
-    <div className="max-w-xl">
-      <div className="flex items-center gap-3 mb-5">
-        <h1>Shop details</h1>
+    <div className="max-w-2xl">
+      <div className="flex flex-wrap items-center gap-3 mb-2">
+        <h1 className="headline text-[26px] md:text-[32px]">Shop details</h1>
         <Badge tone={tone}>{shop.status}</Badge>
       </div>
 
-      <p className="mb-5 text-[15px] bg-raised rounded-[10px] px-4 py-3 shadow-[var(--shadow-card)]">
-        We keep <b>{shop.commissionPct}%</b> of each sale as our commission. The rest is paid to you.
+      <p className="mb-6 text-[15px] text-muted">
+        We keep <b className="text-ink">{shop.commissionPct}%</b> of each sale as our commission.
+        The rest is paid to you after the buyer's payment clears.
       </p>
 
       {state.error && <div className="mb-5"><ErrorNote>{state.error}</ErrorNote></div>}
 
-      <form onSubmit={save} className="bg-raised rounded-[16px] shadow-[var(--shadow-card)] p-5 flex flex-col gap-4">
+      <form onSubmit={save} className="bg-raised rounded-[16px] border border-border p-5 flex flex-col gap-4">
         <Field label="Shop name" id="name"><Input id="name" value={form.name} onChange={set('name')} /></Field>
         <div className="grid grid-cols-2 gap-4">
           <Field label="City" id="city"><Input id="city" value={form.city} onChange={set('city')} /></Field>
@@ -59,7 +60,7 @@ export default function Shop() {
         <Field label="Mobile number" id="phone"><Input id="phone" value={form.phone} onChange={set('phone')} type="tel" /></Field>
         <Field label="About your shop" id="about"><Textarea id="about" value={form.about} onChange={set('about')} /></Field>
 
-        <h2 className="mt-2 pt-4 border-t border-border">Where we send your money</h2>
+        <h2 className="mt-3 pt-5 border-t border-border text-[18px]">Where we send your money</h2>
         <Field label="UPI ID" id="upi" hint="Fastest. We normally pay here."><Input id="upi" value={form.upiId} onChange={set('upiId')} className="font-mono" /></Field>
         <Field label="Account holder name" id="an"><Input id="an" value={form.accountName} onChange={set('accountName')} /></Field>
         <div className="grid grid-cols-2 gap-4">

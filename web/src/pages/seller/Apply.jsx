@@ -39,8 +39,8 @@ export default function Apply() {
     return (
       <div className="max-w-xl mx-auto px-4 py-12 text-center">
         <div className="text-5xl mb-4" aria-hidden>{pending ? '⏳' : shop.status === 'approved' ? '✅' : '⚠️'}</div>
-        <h1 className="mb-2">{pending ? 'We are reviewing your shop' : shop.status === 'approved' ? 'Your shop is live' : 'Your shop is paused'}</h1>
-        <p className="text-muted mb-7">
+        <h1 className="headline text-[26px] md:text-[32px] mb-3">{pending ? 'We are reviewing your shop' : shop.status === 'approved' ? 'Your shop is live' : 'Your shop is paused'}</h1>
+        <p className="text-muted mb-7 leading-relaxed">
           {pending && 'We check every shop by hand so buyers can trust what they see. We will call you on the number you gave within a day or two.'}
           {shop.status === 'approved' && 'You can add your sarees now. They appear on the website straight away.'}
           {shop.status === 'suspended' && (shop.rejectionNote || 'Please call us and we will sort it out.')}
@@ -52,14 +52,14 @@ export default function Apply() {
 
   return (
     <div className="max-w-xl mx-auto px-4 py-6">
-      <h1 className="mb-2">Sell your sarees with us</h1>
-      <p className="text-muted mb-6">
+      <h1 className="headline text-[28px] md:text-[36px] mb-3">Sell your sarees with us</h1>
+      <p className="subhead mb-7">
         We put your sarees in front of buyers across India, collect the payment and send you your
         money. You keep selling in your shop exactly as before.
       </p>
       {error && <div className="mb-5"><ErrorNote>{error}</ErrorNote></div>}
 
-      <form onSubmit={submit} className="bg-raised rounded-[16px] shadow-[var(--shadow-card)] p-5 flex flex-col gap-4">
+      <form onSubmit={submit} className="bg-raised rounded-[16px] border border-border p-5 flex flex-col gap-4">
         <Field label="Shop name" id="s-name" required>
           <Input id="s-name" value={form.name} onChange={set('name')} required />
         </Field>

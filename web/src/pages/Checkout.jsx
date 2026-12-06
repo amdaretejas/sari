@@ -55,11 +55,11 @@ export default function Checkout() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-6 pb-10">
+    <div className="max-w-3xl mx-auto px-5 md:px-8 py-6 pb-10">
       <h1 className="mb-5">Where should we deliver?</h1>
       {error && <div className="mb-5"><ErrorNote>{error}</ErrorNote></div>}
 
-      <form onSubmit={placeOrder} className="bg-raised rounded-[16px] shadow-[var(--shadow-card)] p-5 flex flex-col gap-4">
+      <form onSubmit={placeOrder} className="bg-raised rounded-[16px] border border-border p-5 flex flex-col gap-4">
         <Field label="Your name" id="name" required>
           <Input id="name" value={form.name} onChange={set('name')} required autoComplete="name" />
         </Field>

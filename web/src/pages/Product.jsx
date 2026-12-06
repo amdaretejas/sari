@@ -87,7 +87,7 @@ export default function Product() {
             </section>
           )}
 
-          <section className="mt-6 bg-raised rounded-[16px] shadow-[var(--shadow-card)] p-5">
+          <section className="mt-6 bg-raised rounded-[16px] border border-border p-5">
             <h2 className="mb-3">Buying with confidence</h2>
             <ul className="flex flex-col gap-2.5 text-[15px]">
               <Assure>Photos are of the exact saree you will receive, not a sample.</Assure>
@@ -148,7 +148,7 @@ function Spec({ p }) {
   return (
     <section className="mt-6">
       <h2 className="mb-3">Measurements and fabric</h2>
-      <dl className="bg-raised rounded-[16px] shadow-[var(--shadow-card)] divide-y divide-border">
+      <dl className="bg-raised rounded-[16px] border border-border divide-y divide-border">
         {rows.map(([k, v]) => (
           <div key={k} className="flex gap-4 px-4 py-3 text-[15px]">
             <dt className="w-32 shrink-0 text-muted">{k}</dt>

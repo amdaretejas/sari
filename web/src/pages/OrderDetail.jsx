@@ -23,8 +23,8 @@ export default function OrderDetail() {
     api(`/api/orders/${id}`).then(setData).catch(e => setError(e.message));
   }, [id]);
 
-  if (error) return <div className="max-w-2xl mx-auto px-4 py-10"><ErrorNote>{error}</ErrorNote></div>;
-  if (!data) return <div className="max-w-2xl mx-auto px-4 py-10"><Box className="h-64" /></div>;
+  if (error) return <div className="max-w-2xl mx-auto px-5 md:px-8 py-10"><ErrorNote>{error}</ErrorNote></div>;
+  if (!data) return <div className="max-w-2xl mx-auto px-5 md:px-8 py-10"><Box className="h-64" /></div>;
 
   const { order, upi } = data;
   const needsPayment = order.payment.method === 'upi' && ['pending', 'submitted'].includes(order.payment.status);
@@ -32,7 +32,7 @@ export default function OrderDetail() {
   const stepIndex = STEPS.findIndex(s => s.key === order.status);
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-6 pb-12">
+    <div className="max-w-2xl mx-auto px-5 md:px-8 py-6 pb-12">
       <div className="flex items-center justify-between gap-3 mb-1">
         <h1>Order {order.orderNo}</h1>
         {order.status === 'cancelled' && <Badge tone="danger">Cancelled</Badge>}
@@ -75,7 +75,7 @@ export default function OrderDetail() {
         </ol>
       )}
 
-      <section className="bg-raised rounded-[16px] shadow-[var(--shadow-card)] p-5">
+      <section className="bg-raised rounded-[16px] border border-border p-5">
         <h2 className="mb-3">Your sarees</h2>
         <ul className="flex flex-col gap-3">
           {order.items.map(i => (
@@ -98,7 +98,7 @@ export default function OrderDetail() {
         </dl>
       </section>
 
-      <section className="bg-raised rounded-[16px] shadow-[var(--shadow-card)] p-5 mt-4">
+      <section className="bg-raised rounded-[16px] border border-border p-5 mt-4">
         <h2 className="mb-2">Delivery address</h2>
         <address className="not-italic text-[15px] leading-relaxed text-muted">
           <span className="text-ink">{order.address.name}</span><br />

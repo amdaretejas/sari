@@ -120,7 +120,7 @@ export default function PayPanel({ order, upi, onUpdated }) {
 }
 
 const Panel = ({ children }) => (
-  <section className="bg-raised rounded-[16px] shadow-[var(--shadow-card)] p-5 sm:p-6">{children}</section>
+  <section className="bg-raised rounded-[16px] border border-border p-5 sm:p-6">{children}</section>
 );
 
 const Step = ({ n, title, children }) => (

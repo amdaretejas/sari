@@ -16,28 +16,45 @@ const NAV = {
 };
 
 export default function PanelLayout({ kind }) {
-  const { user, signOut } = useApp();
+  const { user, signOut, config } = useApp();
+  const store = config?.storeName || 'Kappat';
+
   return (
-    <div className="min-h-dvh bg-sunk">
-      <header className="bg-raised border-b border-border sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-4 h-14 flex items-center gap-6">
-          <Link to="/" className="text-[17px] font-semibold tracking-[-0.02em]">{kind === 'admin' ? 'Admin' : 'Seller'}</Link>
-          <nav className="flex items-center gap-1 overflow-x-auto no-scrollbar -mx-1 px-1">
+    <div className="min-h-dvh bg-sunk flex flex-col">
+      <header className="bg-surface/85 backdrop-blur-xl border-b border-border sticky top-0 z-40">
+        <div className="max-w-[1400px] mx-auto px-4 md:px-8 h-14 flex items-center gap-3">
+          <Link to="/" className="flex items-baseline gap-2 shrink-0">
+            <span className="text-[17px] font-semibold tracking-[-0.02em]">{store}</span>
+            <span className="text-[13px] text-muted">{kind === 'admin' ? 'Admin' : 'Seller'}</span>
+          </Link>
+
+          <div className="ml-auto flex items-center gap-2 text-[14px] text-muted">
+            <span className="hidden md:inline max-w-[22ch] truncate">{user?.email}</span>
+            <button onClick={signOut} className="h-10 px-3 rounded-full hover:bg-sunk hover:text-ink">
+              Sign out
+            </button>
+          </div>
+        </div>
+
+        <nav className="border-t border-border">
+          <div className="max-w-[1400px] mx-auto px-2 md:px-6 flex items-center gap-1 overflow-x-auto no-scrollbar">
             {NAV[kind].map(n => (
               <NavLink key={n.to} to={n.to} end={n.end}
                 className={({ isActive }) =>
-                  `px-3 py-1.5 rounded-full text-sm whitespace-nowrap ${isActive ? 'bg-ink text-white' : 'text-muted hover:bg-sunk'}`}>
+                  `relative px-3 py-3 text-[15px] whitespace-nowrap transition-colors
+                   ${isActive
+                     ? 'text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-[2px] after:bg-accent'
+                     : 'text-muted hover:text-ink'}`}>
                 {n.label}
               </NavLink>
             ))}
-          </nav>
-          <div className="ml-auto flex items-center gap-3 text-sm text-muted">
-            <span className="hidden sm:inline">{user?.email}</span>
-            <button onClick={signOut} className="hover:text-ink underline underline-offset-2">Sign out</button>
           </div>
-        </div>
+        </nav>
       </header>
-      <main className="max-w-7xl mx-auto px-4 py-6"><Outlet /></main>
+
+      <main className="flex-1 max-w-[1400px] w-full mx-auto px-4 md:px-8 py-6 md:py-8">
+        <Outlet />
+      </main>
     </div>
   );
 }

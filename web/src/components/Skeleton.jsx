@@ -12,7 +12,7 @@ export function ProductCardSkeleton() {
 
 export function PageSkeleton() {
   return (
-    <div className="max-w-6xl mx-auto px-4 py-10">
+    <div className="max-w-[1400px] mx-auto px-5 md:px-8 py-10">
       <Box className="h-8 w-48 mb-8" />
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {Array.from({ length: 8 }, (_, i) => <ProductCardSkeleton key={i} />)}

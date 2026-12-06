@@ -21,13 +21,13 @@ export default function Cart() {
   const shortOfFree = config ? config.freeShippingAbovePaise - subtotalPaise : 0;
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-6 pb-28 md:pb-10">
+    <div className="max-w-3xl mx-auto px-5 md:px-8 py-6 pb-28 md:pb-10">
       <h1 className="mb-5">Your bag</h1>
 
       <ul className="flex flex-col gap-3">
         {cart.map(line => (
           <li key={line.productId}
-            className="flex gap-3 p-3 bg-raised rounded-[16px] shadow-[var(--shadow-card)]">
+            className="flex gap-3 p-3 bg-raised rounded-[16px] border border-border">
             <Link to={`/saree/${line.productId}`} className="shrink-0">
               <img src={thumb(line.image)} alt="" width="80" height="107"
                 className="w-20 h-[107px] object-cover rounded-[10px] bg-sunk photo" />
@@ -60,7 +60,7 @@ export default function Cart() {
         </p>
       )}
 
-      <dl className="mt-6 p-4 bg-raised rounded-[16px] shadow-[var(--shadow-card)] text-[15px]">
+      <dl className="mt-6 p-4 bg-raised rounded-[16px] border border-border text-[15px]">
         <Row label="Sarees" value={rupees(subtotalPaise)} />
         <Row label="Delivery" value={shippingPaise === 0 ? 'Free' : rupees(shippingPaise)} />
         <div className="h-px bg-border my-3" />

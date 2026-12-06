@@ -63,7 +63,7 @@ export default function ProductForm() {
   return (
     <div className="max-w-2xl">
       <Link to="/seller" className="text-[15px] text-muted hover:text-ink">‹ Back to my sarees</Link>
-      <h1 className="mt-2 mb-5">{id ? 'Edit saree' : 'Add a saree'}</h1>
+      <h1 className="headline text-[26px] md:text-[32px] mt-2 mb-5">{id ? 'Edit saree' : 'Add a saree'}</h1>
       {error && <div className="mb-4"><ErrorNote>{error}</ErrorNote></div>}
 
       <form onSubmit={save} className="flex flex-col gap-5">
@@ -135,7 +135,7 @@ export default function ProductForm() {
           </Field>
         </Card>
 
-        <div className="flex gap-3">
+        <div className="flex flex-col sm:flex-row gap-3 pb-2">
           <Button type="submit" size="lg" loading={busy}>{id ? 'Save changes' : 'Add this saree'}</Button>
           <Button type="button" size="lg" variant="secondary" onClick={() => nav('/seller')}>Cancel</Button>
         </div>
@@ -147,8 +147,8 @@ export default function ProductForm() {
 const SLOT_KEYS = ['drape', 'worn', 'pallu', 'border', 'fabric', 'blouse'];
 
 const Card = ({ title, hint, children }) => (
-  <section className="bg-raised rounded-[16px] shadow-[var(--shadow-card)] p-5">
-    <h2>{title}</h2>
+  <section className="bg-raised rounded-[16px] border border-border p-4 sm:p-5">
+    <h2 className="text-[18px]">{title}</h2>
     {hint && <p className="text-[15px] text-muted mt-1 mb-4">{hint}</p>}
     <div className={hint ? '' : 'mt-4'}>{children}</div>
   </section>
