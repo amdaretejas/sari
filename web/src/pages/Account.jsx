@@ -1,0 +1,102 @@
+import { useState } from 'react';
+import { Link, useNavigate, useSearchParams, Navigate } from 'react-router-dom';
+import { useApp } from '../lib/store.jsx';
+import { useGoogleButton } from '../lib/useGoogle.js';
+import { api } from '../lib/api.js';
+import { Button, Input, Field, ErrorNote } from '../components/ui.jsx';
+
+export default function Account({ signInOnly }) {
+  const { user, config, signIn, signOut, setUser } = useApp();
+  const [params] = useSearchParams();
+  const nav = useNavigate();
+  const [error, setError] = useState('');
+  const next = params.get('next') || '/';
+
+  const onCredential = async credential => {
+    setError('');
+    try {
+      await signIn(credential);
+      nav(next, { replace: true });
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+
+  const btnRef = useGoogleButton(config?.googleClientId, onCredential);
+
+  if (signInOnly && user) return <Navigate to={next} replace />;
+
+  if (!user) {
+    return (
+      <div className="max-w-sm mx-auto px-4 py-14 text-center">
+        <h1 className="mb-2">Sign in</h1>
+        <p className="text-muted mb-7">
+          Use your Google account. No password to remember, and we never see it.
+        </p>
+        {error && <div className="mb-4 text-left"><ErrorNote>{error}</ErrorNote></div>}
+        <div ref={btnRef} className="flex justify-center min-h-[44px]" />
+        {!config?.googleClientId && (
+          <p className="text-sm text-muted mt-4">Sign-in is being set up. Please try again shortly.</p>
+        )}
+      </div>
+    );
+  }
+
+  return <Profile user={user} setUser={setUser} signOut={signOut} nav={nav} />;
+}
+
+function Profile({ user, setUser, signOut, nav }) {
+  const [form, setForm] = useState({ name: user.name || '', phone: user.phone || '' });
+  const [saved, setSaved] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  const save = async e => {
+    e.preventDefault();
+    setBusy(true); setError(''); setSaved(false);
+    try {
+      const { user: u } = await api('/api/auth/me', { method: 'PUT', body: form });
+      setUser(u);
+      setSaved(true);
+    } catch (err) { setError(err.message); } finally { setBusy(false); }
+  };
+
+  return (
+    <div className="max-w-md mx-auto px-4 py-6">
+      <h1 className="mb-5">My account</h1>
+
+      <form onSubmit={save} className="bg-raised rounded-[16px] shadow-[var(--shadow-card)] p-5 flex flex-col gap-4">
+        <Field label="Email" id="email" hint="This cannot be changed">
+          <Input id="email" value={user.email} readOnly className="bg-sunk" />
+        </Field>
+        <Field label="Your name" id="acc-name">
+          <Input id="acc-name" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} autoComplete="name" />
+        </Field>
+        <Field label="Mobile number" id="acc-phone">
+          <Input id="acc-phone" value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))}
+            type="tel" inputMode="numeric" autoComplete="tel" />
+        </Field>
+        {error && <ErrorNote>{error}</ErrorNote>}
+        <Button type="submit" loading={busy}>{saved ? 'Saved' : 'Save'}</Button>
+      </form>
+
+      <nav className="mt-5 flex flex-col bg-raised rounded-[16px] shadow-[var(--shadow-card)] overflow-hidden">
+        <Row to="/orders">My orders</Row>
+        {user.role === 'customer' && <Row to="/sell">Sell your sarees with us</Row>}
+        {(user.role === 'seller' || user.role === 'admin') && <Row to="/seller">Seller panel</Row>}
+        {user.role === 'admin' && <Row to="/admin">Admin panel</Row>}
+      </nav>
+
+      <div className="mt-5 text-center">
+        <Button variant="ghost" onClick={() => { signOut(); nav('/'); }}>Sign out</Button>
+      </div>
+    </div>
+  );
+}
+
+const Row = ({ to, children }) => (
+  <Link to={to} className="flex items-center justify-between px-5 min-h-[56px] border-b border-border last:border-0 hover:bg-sunk">
+    <span>{children}</span>
+    <span aria-hidden className="text-muted">›</span>
+  </Link>
+);
