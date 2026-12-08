@@ -33,8 +33,20 @@ export function AppProvider({ children }) {
     return () => { alive = false; };
   }, []);
 
+  /**
+   * Admins get a code by email instead of a session, so this returns either
+   * { user } or { otpRequired, challenge, sentTo } and the caller decides.
+   */
   const signIn = useCallback(async credential => {
-    const { token, user: u } = await api('/api/auth/google', { method: 'POST', body: { credential } });
+    const res = await api('/api/auth/google', { method: 'POST', body: { credential } });
+    if (res.otpRequired) return res;
+    setToken(res.token);
+    setUser(res.user);
+    return { user: res.user };
+  }, []);
+
+  const submitOtp = useCallback(async (challenge, code) => {
+    const { token, user: u } = await api('/api/auth/otp', { method: 'POST', body: { challenge, code } });
     setToken(token);
     setUser(u);
     return u;
@@ -84,12 +96,12 @@ export function AppProvider({ children }) {
     ? config.shippingPaise : 0;
 
   const value = useMemo(() => ({
-    user, setUser, config, ready, signIn, signInDev, signOut,
+    user, setUser, config, ready, signIn, submitOtp, signInDev, signOut,
     cart, addToCart, setQty, clearCart,
     cartCount: cart.reduce((s, l) => s + l.qty, 0),
     subtotalPaise, shippingPaise, totalPaise: subtotalPaise + shippingPaise,
     toast, showToast,
-  }), [user, config, ready, cart, subtotalPaise, shippingPaise, toast, signIn, signInDev, signOut, addToCart, setQty, clearCart, showToast]);
+  }), [user, config, ready, cart, subtotalPaise, shippingPaise, toast, signIn, submitOtp, signInDev, signOut, addToCart, setQty, clearCart, showToast]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

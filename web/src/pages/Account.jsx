@@ -8,16 +8,18 @@ import { Button, Input, Field, ErrorNote } from '../components/ui.jsx';
 import { PageSkeleton } from '../components/Skeleton.jsx';
 
 export default function Account({ signInOnly }) {
-  const { user, config, ready, signIn, signOut, setUser } = useApp();
+  const { user, config, ready, signIn, submitOtp, signOut, setUser } = useApp();
   const [params] = useSearchParams();
   const nav = useNavigate();
   const [error, setError] = useState('');
+  const [codeStep, setCodeStep] = useState(null);   // { challenge, sentTo } for an admin
   const next = safeNext(params.get('next'));
 
   const onCredential = async credential => {
     setError('');
     try {
-      await signIn(credential);
+      const res = await signIn(credential);
+      if (res.otpRequired) return setCodeStep({ challenge: res.challenge, sentTo: res.sentTo });
       nav(next, { replace: true });
     } catch (e) {
       setError(e.message);
@@ -30,6 +32,12 @@ export default function Account({ signInOnly }) {
   // sign-in form here would be a lie, and config (the Google client id) is not in yet.
   if (!ready) return <PageSkeleton />;
   if (signInOnly && user) return <Navigate to={next} replace />;
+
+  if (codeStep) {
+    return <CodeStep {...codeStep} error={error} setError={setError}
+      submitOtp={submitOtp} onDone={() => nav(next, { replace: true })}
+      onBack={() => { setCodeStep(null); setError(''); }} />;
+  }
 
   if (!user) {
     return (
@@ -49,6 +57,42 @@ export default function Account({ signInOnly }) {
   }
 
   return <Profile user={user} setUser={setUser} signOut={signOut} nav={nav} />;
+}
+
+/** Step two for an admin: the six digits we just emailed. */
+function CodeStep({ challenge, sentTo, error, setError, submitOtp, onDone, onBack }) {
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const submit = async e => {
+    e.preventDefault();
+    setError(''); setBusy(true);
+    try {
+      await submitOtp(challenge, code);
+      onDone();
+    } catch (err) {
+      setError(err.message);
+      setCode('');
+    } finally { setBusy(false); }
+  };
+
+  return (
+    <div className="max-w-sm mx-auto px-5 md:px-8 py-14 text-center">
+      <h1 className="mb-2">Check your email</h1>
+      <p className="text-muted mb-7">
+        We sent a six digit code to <b>{sentTo}</b>. It stops working in 10 minutes.
+      </p>
+      {error && <div className="mb-4 text-left"><ErrorNote>{error}</ErrorNote></div>}
+      <form onSubmit={submit} className="flex flex-col gap-4">
+        <Input id="code" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+          inputMode="numeric" autoComplete="one-time-code" autoFocus required
+          placeholder="000000" aria-label="Six digit code"
+          className="text-center text-[28px] tracking-[0.4em] font-semibold" />
+        <Button type="submit" size="lg" loading={busy} disabled={code.length !== 6}>Sign in</Button>
+      </form>
+      <button onClick={onBack} className="quiet-link mt-6 text-[15px]">Start again</button>
+    </div>
+  );
 }
 
 function Profile({ user, setUser, signOut, nav }) {

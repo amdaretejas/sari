@@ -1,6 +1,16 @@
 import { Router } from 'express';
-import { loginWithGoogle, signToken, requireAuth } from '../auth.js';
+import {
+  loginWithGoogle, signToken, requireAuth,
+  signOtpChallenge, readOtpChallenge, startOtp, verifyOtp,
+} from '../auth.js';
 import { Shop, User } from '../models.js';
+import { sendMail, adminOtpEmail } from '../mail.js';
+
+/** t***@gmail.com — enough to recognise your own inbox, not enough to learn one. */
+const mask = email => {
+  const [name, domain] = String(email).split('@');
+  return `${name.slice(0, 1)}${'*'.repeat(Math.max(2, name.length - 1))}@${domain}`;
+};
 
 const r = Router();
 
@@ -9,6 +19,16 @@ r.post('/google', async (req, res) => {
   if (!credential) return res.status(400).json({ error: 'Missing Google credential' });
   try {
     const user = await loginWithGoogle(credential);
+
+    // Everyone knows where the admin panel is. Google alone is one password
+    // away from it, so an admin also has to read a code from their email.
+    if (user.role === 'admin') {
+      const code = await startOtp(user);
+      const sent = await sendMail({ to: user.email, ...adminOtpEmail(code) });
+      if (!sent) return res.status(503).json({ error: 'We could not send your code. Please try again in a minute.' });
+      return res.json({ otpRequired: true, challenge: signOtpChallenge(user), sentTo: mask(user.email) });
+    }
+
     res.json({ token: signToken(user), user: publicUser(user) });
   } catch (e) {
     console.error('google login failed', e.message);
@@ -31,6 +51,20 @@ r.post('/dev', async (req, res) => {
   let user = await User.findOne({ email });
   if (!user) user = await User.create({ email, name: req.body?.name || email.split('@')[0], role });
   else if (user.role !== role) { user.role = role; await user.save(); }
+
+  res.json({ token: signToken(user), user: publicUser(user) });
+});
+
+/** Second step of an admin sign-in: the code from the email. */
+r.post('/otp', async (req, res) => {
+  const uid = readOtpChallenge(req.body?.challenge);
+  if (!uid) return res.status(401).json({ error: 'This took too long. Please sign in again.' });
+
+  const user = await User.findById(uid);
+  if (!user) return res.status(401).json({ error: 'Please sign in again' });
+
+  const ok = await verifyOtp(user, String(req.body?.code || '').trim());
+  if (!ok) return res.status(401).json({ error: 'That code is not right. Check your email and try again.' });
 
   res.json({ token: signToken(user), user: publicUser(user) });
 });

@@ -43,7 +43,7 @@ after(async () => {
   await mongod?.stop();
 });
 
-const token = u => jwt.sign({ uid: String(u._id), role: u.role }, process.env.JWT_SECRET);
+const token = u => jwt.sign({ uid: String(u._id), role: u.role, typ: 'session' }, process.env.JWT_SECRET);
 
 const call = (path, { user, method = 'GET', body } = {}) =>
   fetch(base + path, {

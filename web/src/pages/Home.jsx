@@ -128,7 +128,6 @@ export default function Home() {
             eyebrow="Every shop"
             title="Checked by hand before it lists."
             body="We speak to each shop owner and approve their first sarees ourselves. You are buying from a real shop with a real address."
-            to="/sell" linkLabel="Sell with us"
           />
         </div>
       </Section>
@@ -198,7 +197,7 @@ const Feature = ({ img, eyebrow, title, body, to, linkLabel }) => (
       <p className="eyebrow mb-2">{eyebrow}</p>
       <h3 className="text-[1.375rem] md:text-[1.625rem] mb-3">{title}</h3>
       <p className="text-muted leading-relaxed max-w-[46ch]">{body}</p>
-      <Link to={to} className="quiet-link mt-5">{linkLabel} <Chevron /></Link>
+      {to && <Link to={to} className="quiet-link mt-5">{linkLabel} <Chevron /></Link>}
     </div>
   </Reveal>
 );

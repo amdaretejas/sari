@@ -14,6 +14,13 @@ const userSchema = new Schema({
   address: {
     line1: String, line2: String, city: String, state: String, pincode: String, phone: String, name: String,
   },
+  // A one-time code waiting to be typed. Only the hash is kept, so a leaked
+  // database dump does not hand anyone a working admin code.
+  otp: {
+    hash: String,
+    expiresAt: Date,
+    attempts: { type: Number, default: 0 },
+  },
 }, { timestamps: true });
 
 const shopSchema = new Schema({
