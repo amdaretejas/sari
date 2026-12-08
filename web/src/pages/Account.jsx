@@ -88,7 +88,6 @@ function Profile({ user, setUser, signOut, nav }) {
 
       <nav className="mt-5 flex flex-col bg-raised rounded-[16px] border border-border overflow-hidden">
         <Row to="/orders">My orders</Row>
-        {user.role === 'customer' && <Row to="/sell">Sell your sarees with us</Row>}
         {(user.role === 'seller' || user.role === 'admin') && <Row to="/seller">Seller panel</Row>}
         {user.role === 'admin' && <Row to="/admin">Admin panel</Row>}
       </nav>
