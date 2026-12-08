@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { useApp } from '../lib/store.jsx';
@@ -24,8 +24,14 @@ export default function Checkout() {
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  // React Router runs navigation as a transition, but clearCart() is an urgent
+  // update. Without this flag React re-renders us here with an empty bag before
+  // the move to the order page lands, and the redirect below wins the race:
+  // the buyer pays nothing and sees "Your bag is empty". A ref, not state, so
+  // it is true the instant the order comes back, whatever React batches.
+  const placed = useRef(false);
 
-  if (!cart.length) return <Navigate to="/bag" replace />;
+  if (!cart.length && !placed.current) return <Navigate to="/bag" replace />;
 
   const set = k => e => setForm(f => ({ ...f, [k]: e.target.value }));
 
@@ -45,6 +51,7 @@ export default function Checkout() {
       // keep the address for next time; failure here must not block the order
       api('/api/auth/me', { method: 'PUT', body: { address: form, phone: form.phone } })
         .then(r => setUser(r.user)).catch(() => {});
+      placed.current = true;
       clearCart();
       nav(`/orders/${order._id}`, { replace: true });
     } catch (err) {
