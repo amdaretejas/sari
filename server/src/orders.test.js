@@ -227,3 +227,19 @@ test('shipping is charged below the free threshold', async () => {
   const payout = (await Order.findById(body.order._id)).payouts[0];
   assert.equal(payout.grossPaise, 50000, 'the shop is never charged a share of delivery');
 });
+
+test('an order is refused while UPI is not configured', async () => {
+  const { buyer, product } = await fixture();
+  const saved = process.env.UPI_ID;
+  delete process.env.UPI_ID;
+  try {
+    const res = await call('/api/orders', {
+      user: buyer, method: 'POST',
+      body: { items: [{ productId: String(product._id), qty: 1 }], address: ADDRESS },
+    });
+    assert.equal(res.status, 503, JSON.stringify(res.body));
+    assert.equal((await Product.findById(product._id)).stock, 3, 'no stock may be reserved');
+  } finally {
+    process.env.UPI_ID = saved;
+  }
+});

@@ -19,6 +19,11 @@ const newOrderNo = () =>
 r.post('/', requireAuth, async (req, res) => {
   const cart = Array.isArray(req.body?.items) ? req.body.items : [];
   const method = req.body?.method === 'cod' ? 'cod' : 'upi';
+  // With no UPI id the QR we hand the buyer pays nobody. Refuse the order rather
+  // than take a saree off the shelf for money that can never arrive.
+  if (method === 'upi' && !process.env.UPI_ID) {
+    return res.status(503).json({ error: 'Online payment is being set up. Please try again shortly.' });
+  }
   if (!cart.length) return res.status(400).json({ error: 'Your bag is empty' });
   if (cart.length > 20) return res.status(400).json({ error: 'Too many items in one order' });
 
