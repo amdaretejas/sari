@@ -5,7 +5,7 @@ import { thumb } from '../lib/cloudinary.js';
 import { Button, QuantityStepper, EmptyState } from '../components/ui.jsx';
 
 export default function Cart() {
-  const { cart, setQty, subtotalPaise, shippingPaise, totalPaise, config, user } = useApp();
+  const { cart, setQty, subtotalPaise, shippingPaise, totalPaise, config } = useApp();
   const nav = useNavigate();
 
   if (!cart.length) {
@@ -69,7 +69,7 @@ export default function Cart() {
       </dl>
 
       <div className="hidden md:block mt-6">
-        <Button size="lg" className="w-full" onClick={() => nav(user ? '/checkout' : '/sign-in?next=/checkout')}>
+        <Button size="lg" className="w-full" onClick={() => nav('/checkout')}>
           Continue to pay {rupees(totalPaise)}
         </Button>
       </div>
@@ -77,7 +77,7 @@ export default function Cart() {
       {/* mobile buy bar */}
       <div className="md:hidden fixed inset-x-0 bottom-0 z-40 bg-raised border-t border-border
                       shadow-[var(--shadow-bar)] px-4 pt-3 pb-safe">
-        <Button size="lg" className="w-full" onClick={() => nav(user ? '/checkout' : '/sign-in?next=/checkout')}>
+        <Button size="lg" className="w-full" onClick={() => nav('/checkout')}>
           Continue to pay {rupees(totalPaise)}
         </Button>
       </div>

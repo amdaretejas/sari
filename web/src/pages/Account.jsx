@@ -5,9 +5,10 @@ import { useGoogleButton } from '../lib/useGoogle.js';
 import { api } from '../lib/api.js';
 import { safeNext } from '../lib/safeNext.js';
 import { Button, Input, Field, ErrorNote } from '../components/ui.jsx';
+import { PageSkeleton } from '../components/Skeleton.jsx';
 
 export default function Account({ signInOnly }) {
-  const { user, config, signIn, signOut, setUser } = useApp();
+  const { user, config, ready, signIn, signOut, setUser } = useApp();
   const [params] = useSearchParams();
   const nav = useNavigate();
   const [error, setError] = useState('');
@@ -25,6 +26,9 @@ export default function Account({ signInOnly }) {
 
   const btnRef = useGoogleButton(config?.googleClientId, onCredential);
 
+  // Until /api/auth/me answers we do not know if they are signed in. Showing the
+  // sign-in form here would be a lie, and config (the Google client id) is not in yet.
+  if (!ready) return <PageSkeleton />;
   if (signInOnly && user) return <Navigate to={next} replace />;
 
   if (!user) {
