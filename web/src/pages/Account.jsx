@@ -19,7 +19,7 @@ export default function Account({ signInOnly }) {
     setError('');
     try {
       const res = await signIn(credential);
-      if (res.otpRequired) return setCodeStep({ challenge: res.challenge, sentTo: res.sentTo });
+      if (res.otpRequired) return setCodeStep({ challenge: res.challenge, sentTo: res.sentTo, emailFailed: res.emailFailed });
       nav(next, { replace: true });
     } catch (e) {
       setError(e.message);
@@ -60,7 +60,7 @@ export default function Account({ signInOnly }) {
 }
 
 /** Step two for an admin: the six digits we just emailed. */
-function CodeStep({ challenge, sentTo, error, setError, submitOtp, onDone, onBack }) {
+function CodeStep({ challenge, sentTo, emailFailed, error, setError, submitOtp, onDone, onBack }) {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -78,9 +78,13 @@ function CodeStep({ challenge, sentTo, error, setError, submitOtp, onDone, onBac
 
   return (
     <div className="max-w-sm mx-auto px-5 md:px-8 py-14 text-center">
-      <h1 className="mb-2">Check your email</h1>
+      <h1 className="mb-2">{emailFailed ? 'Check the server log' : 'Check your email'}</h1>
       <p className="text-muted mb-7">
-        We sent a six digit code to <b>{sentTo}</b>. It stops working in 10 minutes.
+        {emailFailed
+          ? <>We could not send the email, so your code is in the server log instead —
+              Render dashboard, Logs tab, look for <b>ADMIN SIGN-IN CODE</b>. It stops
+              working in 10 minutes.</>
+          : <>We sent a six digit code to <b>{sentTo}</b>. It stops working in 10 minutes.</>}
       </p>
       {error && <div className="mb-4 text-left"><ErrorNote>{error}</ErrorNote></div>}
       <form onSubmit={submit} className="flex flex-col gap-4">

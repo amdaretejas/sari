@@ -25,8 +25,23 @@ r.post('/google', async (req, res) => {
     if (user.role === 'admin') {
       const code = await startOtp(user);
       const sent = await sendMail({ to: user.email, ...adminOtpEmail(code) });
-      if (!sent) return res.status(503).json({ error: 'We could not send your code. Please try again in a minute.' });
-      return res.json({ otpRequired: true, challenge: signOtpChallenge(user), sentTo: mask(user.email) });
+
+      // Refusing the sign-in when email is down locks the only admin out of
+      // their own shop, and email is the part most likely to break. Fall back
+      // to the server log, which only the account owner can read, so getting
+      // in still needs Google plus something else.
+      if (!sent) {
+        console.warn(
+          `\n=== ADMIN SIGN-IN CODE for ${user.email}: ${code} ===\n` +
+          'Email could not be sent, so the code is here instead. Check BREVO_API_KEY.\n');
+      }
+
+      return res.json({
+        otpRequired: true,
+        challenge: signOtpChallenge(user),
+        sentTo: mask(user.email),
+        emailFailed: !sent,
+      });
     }
 
     res.json({ token: signToken(user), user: publicUser(user) });
