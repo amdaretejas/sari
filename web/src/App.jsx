@@ -1,10 +1,11 @@
 import { lazy, Suspense } from 'react';
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation, Link } from 'react-router-dom';
 import { useApp } from './lib/store.jsx';
 import StoreLayout from './components/StoreLayout.jsx';
 import PanelLayout from './components/PanelLayout.jsx';
 import Toast from './components/Toast.jsx';
 import { PageSkeleton } from './components/Skeleton.jsx';
+import { EmptyState, Button } from './components/ui.jsx';
 
 import Home from './pages/Home.jsx';
 import Browse from './pages/Browse.jsx';
@@ -30,7 +31,20 @@ function Guard({ roles, children }) {
   const loc = useLocation();
   if (!ready) return <PageSkeleton />;
   if (!user) return <Navigate to={`/sign-in?next=${encodeURIComponent(loc.pathname)}`} replace />;
-  if (roles && !roles.includes(user.role)) return <Navigate to="/" replace />;
+  // Dumping them on the homepage with no word looks like the link is broken.
+  // The usual cause is a session older than the role: role is read from
+  // ADMIN_EMAILS at sign-in, so a session from before it was set is still a
+  // customer. Say so, because signing in again is the fix.
+  if (roles && !roles.includes(user.role)) {
+    return (
+      <EmptyState
+        icon="🔒"
+        title="This panel is not open to your account"
+        body={`You are signed in as ${user.email}. If this should be yours, sign out and sign in again — what you can open is decided when you sign in, so a session from before the change still has the old access.`}
+        action={<Link to="/account"><Button size="lg">Go to my account</Button></Link>}
+      />
+    );
+  }
   return children;
 }
 
