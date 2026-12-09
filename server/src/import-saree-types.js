@@ -45,14 +45,34 @@ const reset = process.argv.includes('--reset');
 
 await connectDb();
 
-const admin = await User.findOne({ role: 'admin' }).sort({ createdAt: 1 });
+/**
+ * Pick the admin to own these. Oldest-first picks up a leftover dev-login
+ * account (admin@kappat.in) rather than the real person, and the drafts then
+ * sit in a panel nobody can open. Prefer an email named in ADMIN_EMAILS, or
+ * whatever --email= says.
+ */
+const wanted = (process.argv.find(a => a.startsWith('--email=')) || '').split('=')[1];
+const listed = (process.env.ADMIN_EMAILS || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+
+const admin =
+  (wanted && await User.findOne({ email: wanted.toLowerCase(), role: 'admin' })) ||
+  (listed.length && await User.findOne({ email: { $in: listed }, role: 'admin' })) ||
+  null;
+
 if (!admin) {
-  console.error('No admin user yet. Sign in once at kappat.in with the email in ADMIN_EMAILS, then run this again.');
+  const all = await User.find({ role: 'admin' }).select('email').lean();
+  console.error(
+    wanted ? `No admin with the email ${wanted}.`
+           : 'Could not tell which admin should own these.\n' +
+             'Set ADMIN_EMAILS in server/.env, or pass --email=you@example.com.');
+  if (all.length) console.error('Admins in this database:\n  ' + all.map(u => u.email).join('\n  '));
+  else console.error('There are no admins at all. Sign in once at kappat.in first.');
   await mongoose.disconnect();
   process.exit(1);
 }
+console.log(`owner: ${admin.email}`);
 
-let shop = await Shop.findOne({ owner: admin._id, name: SHOP_NAME });
+let shop = await Shop.findOne({ name: SHOP_NAME });
 if (!shop) {
   shop = await Shop.create({
     owner: admin._id, name: SHOP_NAME, city: 'Nagpur', state: 'Maharashtra',
@@ -61,6 +81,13 @@ if (!shop) {
     status: 'pending',   // never approved, so these drafts can never reach the store
   });
   console.log('created the reference shop');
+} else if (String(shop.owner) !== String(admin._id) || shop.status === 'approved') {
+  // An earlier run may have parked it on the wrong account, and approving it
+  // by hand would let any draft published here reach the real store.
+  shop.owner = admin._id;
+  shop.status = 'pending';
+  await shop.save();
+  console.log('moved the reference shop to this admin and set it back to pending');
 }
 
 const types = parseCsv(readFileSync(CSV, 'utf8'));
